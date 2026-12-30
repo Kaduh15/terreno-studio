@@ -256,11 +256,13 @@ def init_projeto(destino=".", nome=None, lat=None, lon=None, forcar=False):
     escrever_docs_projeto(destino, p)
 
     if not (destino / ".git").exists():
-        try:
-            subprocess.run(["git", "init", "-q", "-b", "main"], cwd=destino, check=False,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        except Exception:
-            pass
+        dentro_de_repo = any((p / ".git").exists() for p in [destino, *destino.parents])
+        if not dentro_de_repo:
+            try:
+                subprocess.run(["git", "init", "-q", "-b", "main"], cwd=destino, check=False,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except Exception:
+                pass
     return destino, p
 
 
