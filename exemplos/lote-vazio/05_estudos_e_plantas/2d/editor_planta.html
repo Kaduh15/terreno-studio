@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editor de planta baixa — Lote Vazio 12 × 30 m</title>
+<style>
+  :root { --bg:#0f172a; --panel:#131c2e; --border:#2a364d; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; font-family:'Inter','DejaVu Sans',system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  body { display:flex; flex-direction:column; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:9px 14px; background:var(--panel); border-bottom:1px solid var(--border); }
+  header h1 { margin:0; font-size:14px; }
+  header p { margin:1px 0 0; font-size:11px; color:var(--muted); }
+  .marca { margin-right:auto; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:6px; border:1px solid var(--border); background:rgba(15,23,42,.72); color:var(--text); font-size:11.5px; font-weight:500; cursor:pointer; white-space:nowrap; }
+  .btn:hover { border-color:var(--accent); }
+  .btn.primary { background:#0369a1; border-color:var(--accent); color:#fff; }
+  .btn.perigo { border-color:#7f1d1d; color:#fecaca; }
+  main { flex:1; display:flex; min-height:0; }
+  .palco { flex:1; position:relative; overflow:hidden; background:#0b1220; }
+  #editor-svg { width:100%; height:100%; display:block; touch-action:none; }
+  aside { width:320px; border-left:1px solid var(--border); background:var(--panel); padding:12px 14px; overflow:auto; font-size:12px; }
+  aside h2 { margin:12px 0 6px; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+  aside h2:first-child { margin-top:0; }
+  .campo { display:flex; flex-direction:column; gap:3px; margin-bottom:8px; }
+  .campo label { font-size:10.5px; color:var(--muted); }
+  .campo input, .campo select { background:#0f172a; color:var(--text); border:1px solid var(--border); border-radius:5px; padding:6px 7px; font-size:12px; width:100%; }
+  .linha { display:flex; gap:8px; }
+  .linha .campo { flex:1; }
+  #lista { display:flex; flex-direction:column; gap:4px; margin-bottom:8px; }
+  #lista button { display:flex; justify-content:space-between; gap:8px; width:100%; text-align:left; padding:6px 8px; border-radius:5px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:11.5px; cursor:pointer; }
+  #lista button.sel { border-color:var(--accent); background:#0c2f47; }
+  #lista span.area { color:var(--muted); }
+  .dica { font-size:10.5px; color:var(--muted); line-height:1.45; margin:6px 0; }
+  .comando { background:#0b1220; border:1px solid var(--border); border-radius:6px; padding:7px 8px; font-family:monospace; font-size:10.5px; color:#bae6fd; word-break:break-all; margin:6px 0; }
+  #status { position:absolute; left:12px; bottom:10px; font-size:11px; color:var(--muted); background:rgba(15,23,42,.82); padding:4px 8px; border-radius:5px; }
+  #erro { position:fixed; left:12px; top:10px; background:#7f1d1d; color:#fff; padding:8px 10px; border-radius:6px; display:none; z-index:9; font-size:12px; }
+  @media (max-width:820px) {
+    main { flex-direction:column; }
+    aside { width:100%; max-height:48vh; border-left:0; border-top:1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <h1>Editor de planta baixa — Lote Vazio 12 × 30 m</h1>
+    <p>Arraste ambientes e a alça para redimensionar · sem Penpot · exporte <code>quartos.json</code></p>
+  </div>
+  <button class="btn primary" id="btn-add" type="button">+ Ambiente</button>
+  <button class="btn" id="btn-dup" type="button">Duplicar</button>
+  <button class="btn perigo" id="btn-del" type="button">Remover</button>
+  <button class="btn primary" id="btn-export" type="button">Baixar quartos.json</button>
+  <button class="btn" id="btn-copy" type="button">Copiar JSON</button>
+</header>
+<div id="erro"></div>
+<main>
+  <div class="palco">
+    <svg id="editor-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="status"></div>
+  </div>
+  <aside>
+    <h2>Ambiente selecionado</h2>
+    <div id="props">
+      <div class="campo"><label>Nome</label><input id="p-nome" type="text"></div>
+      <div class="campo"><label>Tipo (cor)</label>
+        <select id="p-tipo">
+          <option value="sala">Sala</option>
+          <option value="cozinha">Cozinha</option>
+          <option value="quarto">Quarto</option>
+          <option value="banheiro">Banheiro</option>
+          <option value="circulacao">Circulação / hall</option>
+          <option value="servico">Serviço</option>
+          <option value="varanda">Varanda</option>
+          <option value="garagem">Garagem</option>
+          <option value="default">Outro</option>
+        </select>
+      </div>
+      <div class="linha">
+        <div class="campo"><label>X (m, Leste)</label><input id="p-x" type="number" step="0.05"></div>
+        <div class="campo"><label>Y (m, Norte)</label><input id="p-y" type="number" step="0.05"></div>
+      </div>
+      <div class="linha">
+        <div class="campo"><label>Largura X (m)</label><input id="p-w" type="number" step="0.05" min="0.2"></div>
+        <div class="campo"><label>Profund. Y (m)</label><input id="p-d" type="number" step="0.05" min="0.2"></div>
+      </div>
+      <div class="dica">Área: <strong id="p-area">—</strong>. Medidas livres (sem paredes). A parede é aplicada por fora na geração.</div>
+    </div>
+    <h2>Ambientes</h2>
+    <div id="lista"></div>
+    <div class="dica">Total interno: <strong id="total">0 m²</strong></div>
+
+    <h2>Imagem de referência (opcional)</h2>
+    <div class="dica">Use um croqui no papel fotografado ou a exportação de qualquer app (Figma, Excalidraw, draw.io, Slides) como fundo para copiar as medidas.</div>
+    <input id="up-img" type="file" accept="image/*" style="font-size:11px;margin-bottom:8px">
+    <div class="linha">
+      <div class="campo"><label>Largura da imagem (m)</label><input id="img-w" type="number" step="0.1" value="10"></div>
+      <div class="campo"><label>Opacidade</label><input id="img-op" type="range" min="0.05" max="0.9" step="0.05" value="0.4"></div>
+    </div>
+    <div class="linha">
+      <div class="campo"><label>X da imagem (m)</label><input id="img-x" type="number" step="0.1" value="0"></div>
+      <div class="campo"><label>Y da imagem (m)</label><input id="img-y" type="number" step="0.1" value="0"></div>
+    </div>
+
+    <h2>Aplicar no projeto</h2>
+    <div class="dica">Baixe o arquivo e rode os comandos no projeto:</div>
+    <div class="comando" id="cmd-hint">python3 ferramentas/terreno.py casa ambientes ~/Downloads/quartos.json
+python3 ferramentas/terreno.py gerar</div>
+    <div class="dica">Atalhos: setas movem 0,10 m · Shift+setas 0,50 m · Delete remove o selecionado.</div>
+  </aside>
+</main>
+<script>
+window.PROJETO_EDITOR = {"schema":"terreno-studio/1","nome":"Lote Vazio 12 × 30 m","localizacao":{"lat":-15.7948916,"lon":-47.8819552,"endereco":"","fuso":null},"orientacao":{"frente":"S","observacao":""},"terreno":{"fonte":"kml","poligono":[[0.0,0.0],[12.0,0.0],[12.0,30.0],[0.0,30.0]],"area_m2":360.0,"perimetro_m":84.0,"kml":{"origem_geo":{"lat":-15.7948916,"lon":-47.8819552,"rotacao_graus":0.0},"placemark":"lote","projecao":"local-equiretangular","arestas":[{"de":[0.0,0.0],"para":[12.0,0.0],"metros":12.0,"azimute":90.0,"rumo":"L"},{"de":[12.0,0.0],"para":[12.0,30.0],"metros":30.0,"azimute":0.0,"rumo":"N"},{"de":[12.0,30.0],"para":[0.0,30.0],"metros":12.0,"azimute":270.0,"rumo":"O"},{"de":[0.0,30.0],"para":[0.0,0.0],"metros":30.0,"azimute":180.0,"rumo":"S"}]},"medidas_conferidas":{"area_m2":360.0,"frente":12.0,"fundos":12.0,"lateral_norte":30.0,"lateral_sul":30.0},"area_calculada_m2":360.0,"perimetro_calculado_m":84.0},"casa":{"tipo":"projetada","fonte_medidas":"Planta conceitual (estudo) — medidas internas do exemplo","poligono":[],"planta_imagem":null,"paredes_m":0.15,"pe_direito_m":2.8,"cobertura":{"tipo":"duas_aguas","ridge":"auto","inclinacao_pct":30,"beiral_m":0.5,"altura_cumeeira_m":null,"cor":"#b4533a"},"ambientes":[{"id":"sala","nome":"Sala","x":2.0,"y":5.3,"largura":4.6,"profundidade":3.4,"tipo":"sala","area_m2":15.64},{"id":"cozinha","nome":"Cozinha","x":6.75,"y":5.3,"largura":3.1,"profundidade":3.4,"tipo":"cozinha","area_m2":10.54},{"id":"quarto_1","nome":"Quarto 1","x":2.0,"y":9.0,"largura":3.4,"profundidade":3.4,"tipo":"quarto","area_m2":11.56},{"id":"banheiro","nome":"Banheiro","x":5.55,"y":9.0,"largura":1.4,"profundidade":3.4,"tipo":"banheiro","area_m2":4.76},{"id":"quarto_2","nome":"Quarto 2","x":7.1,"y":9.0,"largura":2.75,"profundidade":3.4,"tipo":"quarto","area_m2":9.35}],"portas":[{"id":"P1","x":3.0,"y":5.3,"largura":0.9,"parede":"h","sentido":1},{"id":"P2","x":4.5,"y":9.0,"largura":0.8,"parede":"h","sentido":1},{"id":"P3","x":6.25,"y":9.0,"largura":0.7,"parede":"h","sentido":1},{"id":"P4","x":7.6,"y":9.0,"largura":0.8,"parede":"h","sentido":1}],"janelas":[{"id":"J1","x":5.1,"y":5.3,"largura":1.2,"parede":"h"},{"id":"J2","x":2.0,"y":10.7,"largura":1.2,"parede":"v"},{"id":"J3","x":8.3,"y":5.3,"largura":1.0,"parede":"h"}],"area_interna_m2":51.85,"bbox_ambientes":[2.0,5.3,9.85,12.4],"poligono_estimado":[[1.85,5.15],[10.0,5.15],[10.0,12.55],[1.85,12.55]],"area_projecao_m2":60.31},"infraestrutura":[],"propostas":[{"id":"area_gourmet","nome":"Área gourmet (estudo)","tipo":"cobertura","poligono":[[2.0,15.5],[9.0,15.5],[9.0,19.5],[2.0,19.5]],"altura_m":2.8,"cor":"#0f766e"}],"notas":[{"texto":"Lote sintético de exemplo: 12 m de frente por 30 m de profundidade. Conferir medidas em campo.","status":"hipotese"}]};
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const P = window.PROJETO_EDITOR || {};
+  const casa = P.casa || {};
+  const CORES = { sala:'#eadcc6', cozinha:'#d8e3e8', quarto:'#e6d7e4', banheiro:'#cfe4e0', circulacao:'#efe9dc', servico:'#dfe4d4', varanda:'#e8dccb', garagem:'#d9dde1', default:'#e7e2d7' };
+  let rooms = (casa.ambientes || []).map(a => ({
+    id: a.id || null, nome: a.nome || 'Ambiente', tipo: a.tipo || 'default',
+    x: Number(a.x || 0), y: Number(a.y || 0),
+    largura: Number(a.largura || 3), profundidade: Number(a.profundidade || 3)
+  }));
+  let selecionado = rooms.length ? 0 : -1;
+  let arraste = null;
+  let underlay = null; // {href, natW, natH, w, op, x, y}
+
+  const svg = document.getElementById('editor-svg');
+  const erroBox = document.getElementById('erro');
+  const campo = id => document.getElementById(id);
+  const fmt = (v, d = 2) => Number(v).toFixed(d).replace('.', ',');
+
+  const terreno = (P.terreno || {}).poligono || [];
+  function bbox() {
+    let xs = [0], ys = [0];
+    terreno.forEach(p => { xs.push(Number(p[0])); ys.push(Number(p[1])); });
+    rooms.forEach(a => { xs.push(a.x, a.x + a.largura); ys.push(a.y, a.y + a.profundidade); });
+    if (underlay) { xs.push(underlay.x, underlay.x + underlay.w); ys.push(underlay.y, underlay.y + underlay.w * underlay.natH / underlay.natW); }
+    return { x1: Math.min(...xs), y1: Math.min(...ys), x2: Math.max(...xs), y2: Math.max(...ys) };
+  }
+
+  let view = null;
+  function calcView() {
+    const r = svg.getBoundingClientRect();
+    const W = Math.max(r.width, 320), H = Math.max(r.height, 320);
+    const b = bbox();
+    const pad = 50;
+    const bw = Math.max(b.x2 - b.x1, 4), bh = Math.max(b.y2 - b.y1, 4);
+    const s = Math.min((W - 2 * pad) / bw, (H - 2 * pad) / bh);
+    view = { s, ox: W / 2 - (b.x1 + b.x2) / 2 * s, oy: H / 2 + (b.y1 + b.y2) / 2 * s, W, H, b };
+  }
+  const toSvg = (x, y) => [view.ox + x * view.s, view.oy - y * view.s];
+  const toWorld = (px, py) => ({ x: (px - view.ox) / view.s, y: (view.oy - py) / view.s });
+
+  function el(nome, attrs = {}, texto) {
+    const n = document.createElementNS(NS, nome);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (texto != null) n.textContent = texto;
+    svg.append(n);
+    return n;
+  }
+
+  function desenhar() {
+    calcView();
+    svg.setAttribute('viewBox', `0 0 ${view.W} ${view.H}`);
+    svg.replaceChildren();
+    el('rect', { x: 0, y: 0, width: view.W, height: view.H, fill: '#fbfcfa' });
+    // grade
+    el('g', {});
+    const b = view.b;
+    const gx0 = Math.floor(b.x1) - 1, gx1 = Math.ceil(b.x2) + 1;
+    const gy0 = Math.floor(b.y1) - 1, gy1 = Math.ceil(b.y2) + 1;
+    for (let gx = gx0; gx <= gx1; gx++) {
+      const [px] = toSvg(gx, 0);
+      el('line', { x1: px, y1: 0, x2: px, y2: view.H, stroke: gx % 5 === 0 ? '#dbe3ec' : '#eef2f6', 'stroke-width': gx % 5 === 0 ? 1 : 0.6 });
+      if (gx % 5 === 0) el('text', { x: px + 2, y: view.H - 6, 'font-size': 9, fill: '#94a3b8' }, gx + ' m');
+    }
+    for (let gy = gy0; gy <= gy1; gy++) {
+      const [, py] = toSvg(0, gy);
+      el('line', { x1: 0, y1: py, x2: view.W, y2: py, stroke: gy % 5 === 0 ? '#dbe3ec' : '#eef2f6', 'stroke-width': gy % 5 === 0 ? 1 : 0.6 });
+      if (gy % 5 === 0) el('text', { x: 4, y: py - 3, 'font-size': 9, fill: '#94a3b8' }, gy + ' m');
+    }
+    // fundo de referência
+    if (underlay) {
+      const h = underlay.w * underlay.natH / underlay.natW;
+      const [px, py] = toSvg(underlay.x, underlay.y + h);
+      el('image', { href: underlay.href, x: px, y: py, width: underlay.w * view.s, height: h * view.s, opacity: underlay.op, preserveAspectRatio: 'none' });
+    }
+    // terreno
+    if (terreno.length >= 3) {
+      const pts = terreno.map(p => toSvg(p[0], p[1]).join(',')).join(' ');
+      el('polygon', { points: pts, fill: 'rgba(220,230,210,0.55)', stroke: '#334155', 'stroke-width': 2 });
+      const c = toSvg(Number(P.casa && P.casa.poligono && P.casa.poligono.length ? 0 : 0), 0);
+    }
+    // casa existente (projeção do KML), quando houver
+    const fp = (P.casa && P.casa.poligono) || [];
+    if (fp.length >= 3) {
+      const pts = fp.map(p => toSvg(Number(p[0]), Number(p[1])).join(',')).join(' ');
+      el('polygon', { points: pts, fill: 'none', stroke: '#9a5b3a', 'stroke-width': 1.5, 'stroke-dasharray': '6,4' });
+    }
+    // ambientes
+    rooms.forEach((a, i) => {
+      const [px, py] = toSvg(a.x, a.y + a.profundidade);
+      const w = a.largura * view.s, h = a.profundidade * view.s;
+      const g = el('g', { 'data-idx': i, style: 'cursor:move' });
+      g.append(criar('rect', { x: px, y: py, width: w, height: h, fill: CORES[a.tipo] || CORES.default, stroke: i === selecionado ? '#0369a1' : '#475569', 'stroke-width': i === selecionado ? 3 : 1.2, 'data-acao': 'mover' }));
+      if (w > 72 && h > 34) {
+        g.append(criar('text', { x: px + w / 2, y: py + h / 2 - 4, 'text-anchor': 'middle', 'font-size': Math.min(13, Math.max(9, w * 0.11)), 'font-weight': 700, fill: '#1e293b', 'pointer-events': 'none' }, a.nome));
+        g.append(criar('text', { x: px + w / 2, y: py + h / 2 + 11, 'text-anchor': 'middle', 'font-size': 9.5, fill: '#475569', 'pointer-events': 'none' }, `${fmt(a.largura)} × ${fmt(a.profundidade)} m`));
+      } else if (w > 30) {
+        g.append(criar('text', { x: px + w / 2, y: py + h / 2 + 3, 'text-anchor': 'middle', 'font-size': 8, fill: '#1e293b', 'pointer-events': 'none' }, a.nome));
+      }
+      svg.append(g);
+      if (i === selecionado) {
+        const hx = px + w, hy = py + h;
+        const alca = el('rect', { x: hx - 7, y: hy - 7, width: 14, height: 14, fill: '#0369a1', stroke: '#fff', 'stroke-width': 1.5, style: 'cursor:nwse-resize', 'data-acao': 'redimensionar', 'data-idx': i });
+      }
+    });
+    // norte e escala
+    const nx = view.W - 42, ny = 42;
+    const ng = el('g', { transform: `translate(${nx},${ny})` });
+    ng.append(criar('circle', { r: 22, fill: '#fff', stroke: '#94a3b8' }));
+    ng.append(criar('path', { d: 'M0,-16 L5,3 L0,0 L-5,3 Z', fill: '#0f766e' }));
+    ng.append(criar('text', { y: -24, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 700, fill: '#0f766e' }, 'N'));
+    // barra de escala
+    const opcoes = [1, 2, 5, 10, 20, 50];
+    const alvo = 100 / view.s;
+    const comp = Math.min(...opcoes, key => Math.abs(key - alvo));
+    // (mantém o menor mais próximo)
+    let melhor = opcoes[0];
+    for (const o of opcoes) if (Math.abs(o - alvo) < Math.abs(melhor - alvo)) melhor = o;
+    const larg = melhor * view.s;
+    const sbx = 18, sby = view.H - 24;
+    el('rect', { x: sbx, y: sby, width: larg / 2, height: 6, fill: '#0f172a', stroke: '#0f172a' });
+    el('rect', { x: sbx + larg / 2, y: sby, width: larg / 2, height: 6, fill: '#fff', stroke: '#0f172a' });
+    el('text', { x: sbx, y: sby - 4, 'font-size': 9, fill: '#334155' }, '0');
+    el('text', { x: sbx + larg, y: sby - 4, 'text-anchor': 'end', 'font-size': 9, fill: '#334155' }, fmt(melhor, 0) + ' m');
+    atualizarStatus();
+    document.body.dataset.pronto = '1';
+  }
+
+  function criar(nome, attrs = {}, texto) {
+    const n = document.createElementNS(NS, nome);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (texto != null) n.textContent = texto;
+    return n;
+  }
+
+  function atualizarStatus() {
+    const total = rooms.reduce((s, a) => s + a.largura * a.profundidade, 0);
+    campo('total').textContent = fmt(total) + ' m²';
+    campo('status').textContent = `${rooms.length} ambiente(s) · total ${fmt(total)} m² · arraste para mover · alça azul redimensiona`;
+  }
+
+  function atualizarPainel() {
+    const lista = campo('lista');
+    lista.replaceChildren();
+    rooms.forEach((a, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = i === selecionado ? 'sel' : '';
+      b.innerHTML = `<span>${escapeHtml(a.nome)}</span><span class="area">${fmt(a.largura)} × ${fmt(a.profundidade)} m</span>`;
+      b.onclick = () => { selecionado = i; desenhar(); atualizarPainel(); };
+      lista.append(b);
+    });
+    const tem = selecionado >= 0 && rooms[selecionado];
+    campo('props').style.opacity = tem ? 1 : .45;
+    campo('props').style.pointerEvents = tem ? 'auto' : 'none';
+    if (tem) {
+      const a = rooms[selecionado];
+      campo('p-nome').value = a.nome;
+      campo('p-tipo').value = CORES[a.tipo] ? a.tipo : 'default';
+      campo('p-x').value = a.x;
+      campo('p-y').value = a.y;
+      campo('p-w').value = a.largura;
+      campo('p-d').value = a.profundidade;
+      campo('p-area').textContent = fmt(a.largura * a.profundidade) + ' m²';
+    } else {
+      campo('p-area').textContent = '—';
+    }
+    campo('btn-del').disabled = !tem;
+    campo('btn-dup').disabled = !tem;
+  }
+
+  function escapeHtml(t) { return String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+  const snap = v => Math.round(v / 0.05) * 0.05;
+
+  function aplicarProps() {
+    if (selecionado < 0 || !rooms[selecionado]) return;
+    const a = rooms[selecionado];
+    a.nome = campo('p-nome').value.trim() || 'Ambiente';
+    a.tipo = campo('p-tipo').value;
+    a.x = Number(campo('p-x').value) || 0;
+    a.y = Number(campo('p-y').value) || 0;
+    a.largura = Math.max(0.2, Number(campo('p-w').value) || 0.2);
+    a.profundidade = Math.max(0.2, Number(campo('p-d').value) || 0.2);
+    campo('p-area').textContent = fmt(a.largura * a.profundidade) + ' m²';
+    desenhar(); atualizarPainel();
+  }
+
+  // Eventos dos campos
+  ['p-nome','p-tipo','p-x','p-y','p-w','p-d'].forEach(id => {
+    campo(id).addEventListener('input', aplicarProps);
+    campo(id).addEventListener('change', aplicarProps);
+  });
+
+  // Pointer no SVG
+  svg.addEventListener('pointerdown', e => {
+    const world = (() => {
+      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      return toWorld(q.x, q.y);
+    })();
+    const alvo = e.target.closest('[data-acao]');
+    if (alvo) {
+      const i = Number(alvo.closest('g[data-idx]')?.dataset.idx ?? alvo.dataset.idx);
+      if (Number.isFinite(i)) {
+        selecionado = i;
+        const acao = alvo.dataset.acao;
+        const a = rooms[i];
+        arraste = { i, acao, startX: world.x, startY: world.y, x0: a.x, y0: a.y, w0: a.largura, d0: a.profundidade };
+        svg.setPointerCapture(e.pointerId);
+        desenhar(); atualizarPainel();
+      }
+    }
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!arraste) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const world = toWorld(q.x, q.y);
+    const a = rooms[arraste.i];
+    const dx = world.x - arraste.startX, dy = world.y - arraste.startY;
+    if (arraste.acao === 'mover') {
+      a.x = snap(arraste.x0 + dx); a.y = snap(arraste.y0 + dy);
+    } else if (arraste.acao === 'redimensionar') {
+      a.largura = Math.max(0.2, snap(arraste.w0 + dx));
+      a.profundidade = Math.max(0.2, snap(arraste.d0 + dy));
+    }
+    atualizarPainel(); desenhar();
+  });
+  const soltar = () => { arraste = null; };
+  svg.addEventListener('pointerup', soltar);
+  svg.addEventListener('pointercancel', soltar);
+
+  // Botões
+  campo('btn-add').onclick = () => {
+    const n = rooms.length + 1;
+    rooms.push({ id: null, nome: 'Ambiente ' + n, tipo: 'default', x: 1, y: 1, largura: 3, profundidade: 3 });
+    selecionado = rooms.length - 1;
+    desenhar(); atualizarPainel();
+    campo('p-nome').focus(); campo('p-nome').select();
+  };
+  campo('btn-dup').onclick = () => {
+    if (selecionado < 0) return;
+    const a = rooms[selecionado];
+    rooms.push({ ...a, id: null, nome: a.nome + ' (cópia)', x: a.x + 0.5, y: a.y + 0.5 });
+    selecionado = rooms.length - 1;
+    desenhar(); atualizarPainel();
+  };
+  campo('btn-del').onclick = () => {
+    if (selecionado < 0) return;
+    rooms.splice(selecionado, 1);
+    selecionado = Math.min(selecionado, rooms.length - 1);
+    desenhar(); atualizarPainel();
+  };
+  window.addEventListener('keydown', e => {
+    if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (selecionado < 0) return;
+    const a = rooms[selecionado];
+    const passo = e.shiftKey ? 0.5 : 0.1;
+    if (e.key === 'ArrowLeft') { a.x = snap(a.x - passo); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { a.x = snap(a.x + passo); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { a.y = snap(a.y + passo); e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { a.y = snap(a.y - passo); e.preventDefault(); }
+    else if (e.key === 'Delete') { rooms.splice(selecionado, 1); selecionado = Math.min(selecionado, rooms.length - 1); e.preventDefault(); }
+    else return;
+    desenhar(); atualizarPainel();
+  });
+
+  // Imagem de referência
+  campo('up-img').onchange = ev => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        underlay = { href: reader.result, natW: img.naturalWidth, natH: img.naturalHeight, w: Number(campo('img-w').value) || 10, op: Number(campo('img-op').value), x: Number(campo('img-x').value) || 0, y: Number(campo('img-y').value) || 0 };
+        desenhar();
+      };
+      img.onerror = () => mostrarErro('Não foi possível ler a imagem.');
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  };
+  ['img-w','img-op','img-x','img-y'].forEach(id => {
+    campo(id).addEventListener('input', () => {
+      if (!underlay) return;
+      underlay.w = Math.max(0.5, Number(campo('img-w').value) || 10);
+      underlay.op = Number(campo('img-op').value);
+      underlay.x = Number(campo('img-x').value) || 0;
+      underlay.y = Number(campo('img-y').value) || 0;
+      desenhar();
+    });
+  });
+
+  function gerarJSON() {
+    const ambientes = rooms.map((a, i) => ({
+      id: (a.nome || 'ambiente').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || ('ambiente_' + (i + 1)),
+      nome: a.nome || 'Ambiente', tipo: a.tipo || 'default',
+      x: Number(a.x.toFixed(2)), y: Number(a.y.toFixed(2)),
+      largura: Number(a.largura.toFixed(2)), profundidade: Number(a.profundidade.toFixed(2))
+    }));
+    return {
+      tipo: casa.tipo && casa.tipo !== 'vazia' ? casa.tipo : 'projetada',
+      fonte_medidas: 'Editor de planta do terreno-studio',
+      paredes_m: casa.paredes_m != null ? casa.paredes_m : 0.15,
+      pe_direito_m: casa.pe_direito_m != null ? casa.pe_direito_m : 2.8,
+      cobertura: casa.cobertura || { tipo: 'duas_aguas', ridge: 'auto', inclinacao_pct: 25, beiral_m: 0.45 },
+      ambientes
+    };
+  }
+  campo('btn-export').onclick = () => {
+    if (!rooms.length) { mostrarErro('Adicione pelo menos um ambiente antes de exportar.'); return; }
+    const txt = JSON.stringify(gerarJSON(), null, 2) + '\n';
+    const blob = new Blob([txt], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'quartos.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    mostrarErro('Arquivo quartos.json baixado. Rode: python3 ferramentas/terreno.py casa ambientes quartos.json', true);
+  };
+  campo('btn-copy').onclick = async () => {
+    const txt = JSON.stringify(gerarJSON(), null, 2);
+    try { await navigator.clipboard.writeText(txt); mostrarErro('JSON copiado para a área de transferência.', true); }
+    catch (_) { mostrarErro('Não foi possível copiar. Use "Baixar quartos.json".'); }
+  };
+  function mostrarErro(msg, ok = false) {
+    const box = campo('erro');
+    box.textContent = msg;
+    box.style.display = 'block';
+    box.style.background = ok ? '#065f46' : '#7f1d1d';
+    clearTimeout(mostrarErro._t);
+    mostrarErro._t = setTimeout(() => { box.style.display = 'none'; }, 4200);
+  }
+
+  window.addEventListener('resize', desenhar);
+  desenhar();
+  atualizarPainel();
+})();
+</script>
+</body>
+</html>

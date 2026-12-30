@@ -9,8 +9,8 @@ solicita o build. Isso reduz tokens e evita regressões de geometria entre model
 ```text
 KML Google Earth ──► terreno.poligono, casa.poligono, infra, localizacao
 Medidas reais    ──► terreno.medidas_conferidas, orientacao, casa.paredes_m/pe_direito_m
-Penpot (imagem)  ──► casa.planta_imagem  (referência visual)
-Planta + conversa──► casa.ambientes, portas, janelas, cobertura
+Imagem (qualquer)──► casa.planta_imagem  (referência visual; Penpot opcional)
+Editor / conversa──► casa.ambientes, portas, janelas, cobertura
 Pedidos de estudo──► propostas, infraestrutura, notas
                            │
                            ▼
@@ -29,23 +29,31 @@ Pedidos de estudo──► propostas, infraestrutura, notas
 3. Conferir frente e medidas: `medidas --frente-face S --frente-metros 12 --area 360 ...`
 4. Garantir que a casa está vazia: `casa vazia` (o KML sem polígono de casa já cria assim).
 5. Gerar e abrir: `gerar` e `abrir`.
-6. Depois, se quiser estudar uma casa: desenhar no Penpot → exportar PNG →
-   `casa imagem planta.png --tipo projetada` → o agente lê a imagem e cadastra os ambientes
-   com `casa ambientes quartos.json` → `gerar`.
+6. Depois, se quiser estudar uma casa: use o editor integrado
+   (`python3 ferramentas/terreno.py editor` → `2d/editor_planta.html`), ou desenhe em qualquer
+   app (Penpot, Figma, Excalidraw, papel) → exporte/fotografe → `casa imagem planta.png --tipo
+   projetada --fonte "..."` → o agente lê a imagem e cadastra os ambientes com
+   `casa ambientes quartos.json` → `gerar`. Também é possível só ditar as medidas.
 7. Estudos de cobertura/volume: `proposta adicionar ...`.
 
-## Cenário B — casa existente com KML + fotos + Penpot
+## Cenário B — casa existente com KML + fotos + planta (Penpot opcional)
 
 1. No Google Earth, desenhar polígono do terreno e polígono da projeção da casa; exportar KML.
-2. No Penpot (MCP ou manual), desenhar/ajustar a planta baixa interna. Convenção adotada no
-   projeto original: **100 px = 1 m**, medidas livres separadas das paredes, grupos distintos
-   para paredes, aberturas, cotas e legendas. Exportar a prancheta como PNG.
+2. Desenhar/ajustar a planta baixa interna como preferir:
+   - **Sem Penpot**: `python3 ferramentas/terreno.py editor` abre o editor integrado; adicione
+     cômodos, arraste/redimensione, opcionalmente carregue uma foto de croqui como fundo e
+     baixe `quartos.json`.
+   - **Com Penpot** (MCP ou manual): convenção do projeto original **100 px = 1 m**, medidas
+     livres separadas das paredes, grupos para paredes/aberturas/cotas/legendas; exportar PNG.
+   - **Outro app**: Figma, Excalidraw, draw.io, LibreOffice Draw, Slides ou croqui no papel
+     fotografado; exportar imagem.
 3. `terreno init casa --nome "Minha Casa" --kml terreno_e_casa.kml`
 4. Registrar medidas reais do terreno e da casa (`medidas`), inclusive face da frente.
-5. `casa imagem planta.png --tipo existente`
-6. O agente lê a imagem e as medidas informadas por você, monta `quartos.json` com
-   `ambientes`, `portas`, `janelas`, `cobertura`, `paredes_m`, `pe_direito_m` e roda
-   `casa ambientes quartos.json`.
+5. `casa imagem planta.png --tipo existente --fonte "Nome da ferramenta"` (pule se usou só o
+   editor/medidas)
+6. O arquivo `quartos.json` (baixado do editor ou montado pelo agente a partir da imagem e
+   das medidas informadas) tem `ambientes`, `portas`, `janelas`, `cobertura`, `paredes_m`,
+   `pe_direito_m`; rode `casa ambientes quartos.json`.
 7. `gerar` e `abrir`.
 8. Fotos do local (`02_fotos_local/`, `03_fotos_restauradas/`) servem de referência para
    conferir aparência no 3D e na planta. A CLI não processa fotos.

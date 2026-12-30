@@ -1,13 +1,39 @@
-# Penpot e planta baixa
+# Planta baixa com ou sem Penpot
 
-O desenho da planta baixa é feito no **Penpot** (aqui chamado também de "plantas"). A CLI do
-terreno-studio não desenha no Penpot sozinha: ela organiza o recebimento da planta como
-**imagem de referência** e como **ambientes em medidas** no `projeto.json`.
+O **Penpot é uma opção**, não um requisito. A CLI do terreno-studio recebe a planta como
+**imagem de referência** (de qualquer origem) e como **ambientes em medidas** no
+`projeto.json`. Quem não tem servidor Penpot nem MCP pode usar o editor integrado, outro app
+de desenho, um croqui no papel fotografado ou apenas ditar as medidas.
 
-> O nome correto da ferramenta é **Penpot** (P-E-N-P-O-T); é ele que aparece no servidor MCP
-> e no plugin `plantas` do ambiente.
+> O nome correto da ferramenta é **Penpot** (P-E-N-P-O-T); reconhecedores de voz costumam
+> transcrever errado, por isso o fluxo abaixo funciona sem depender dele.
 
-## Opção 1 — exportar imagem do Penpot e conversar com o agente
+## Opção 0 — editor integrado (sem Penpot, sem instalar nada)
+
+```bash
+python3 ferramentas/terreno.py editor
+# ou abra 05_estudos_e_plantas/2d/editor_planta.html
+```
+
+No editor:
+
+- clique em **+ Ambiente** e preencha nome, tipo, `x`, `y`, largura e profundidade;
+- arraste o ambiente no desenho para mover e use a alça azul no canto para redimensionar;
+- setas do teclado movem 0,10 m (Shift move 0,50 m) e Delete remove;
+- opcionalmente carregue uma **imagem de referência** (foto de croqui no papel, print do
+  Figma/Excalidraw/draw.io/Slides) e ajuste largura em metros, posição e opacidade para
+  copiar as medidas;
+- clique em **Baixar quartos.json** e rode:
+  ```bash
+  python3 ferramentas/terreno.py casa ambientes ~/Downloads/quartos.json
+  python3 ferramentas/terreno.py gerar
+  ```
+
+O editor preserva parede, pé-direito e cobertura que já estiverem no `projeto.json` e não
+mexe em portas/janelas existentes. O desenho em si continua simples (retângulos por
+ambiente); para uma prancheta detalhada, use o Penpot ou outro app e importe a imagem.
+
+## Opção 1 — exportar imagem do Penpot (ou de outro app) e conversar com o agente
 
 1. No Penpot, desenhe ou ajuste a planta em uma prancheta versionada:
    - escala preferida: **100 px = 1 m**;
@@ -20,9 +46,10 @@ terreno-studio não desenha no Penpot sozinha: ela organiza o recebimento da pla
    python3 ferramentas/terreno.py casa imagem caminho/planta.png --tipo existente
    # para terreno vazio com casa a projetar: --tipo projetada
    ```
-   A imagem é copiada para `03_planta_baixa/penpot/` e aparece como referência na planta
-   baixa (PNG/JPG/SVG até 3,5 MB).
-4. Peça ao agente: "leia a planta em `03_planta_baixa/penpot/planta.png`, confirme as medidas
+   A imagem é copiada para `03_planta_baixa/` e aparece como referência na planta baixa
+   (PNG/JPG/SVG até 3,5 MB). Funciona igual para PNG exportado do Figma, Excalidraw, draw.io,
+   print de Slides ou foto de um croqui no papel; use `--fonte` para registrar a origem.
+4. Peça ao agente: "leia a planta em `03_planta_baixa/planta.png`, confirme as medidas
    comigo e cadastre os ambientes". O agente lê a imagem, pergunta só as medidas que faltam
    (não inventa escala) e grava um JSON como o abaixo:
 
@@ -60,7 +87,7 @@ cima) em metros, usando o mesmo sistema do terreno: `+X` Leste, `+Y` Norte. Se o
 o polígono da casa, ele é mantido como projeção externa; caso contrário, o CLI estima a
 projeção pela caixa dos ambientes mais `paredes_m`.
 
-## Opção 2 — usar o Penpot via MCP no próprio agente
+## Opção 2 — usar o Penpot via MCP (se você tiver o servidor)
 
 Se o MCP `penpot` estiver conectado no agente (como no ambiente original), o agente pode ler
 e editar a planta diretamente:
@@ -68,7 +95,7 @@ e editar a planta diretamente:
 - use a skill/plugin `plantas` (`~/.local/share/codex-marketplaces/terreno-casa/plugins/penpot-plantas/skills/plantas/SKILL.md`);
 - confirme arquivo e página antes de editar, preserve originais e crie prancheta versionada;
 - mantenha 100 px = 1 m e formas/textos editáveis;
-- exporte a imagem atualizada e importe com `casa imagem` para o 2D/3D acompanharem;
+- exporte a imagem atualizada e importe com `casa imagem ... --fonte "Penpot"` para o 2D/3D acompanharem;
 - atualize `ambientes` no `projeto.json` com as mesmas medidas da planta (a CLI não lê o
   arquivo `.fig`/Penpot diretamente).
 
@@ -76,9 +103,9 @@ A CLI não substitui o Penpot na edição da planta: ela cuida da implantação,
 derivada dos ambientes, do 3D e dos builds. O fluxo recomendado é manter a planta detalhada
 no Penpot e usar `projeto.json` como resumo geométrico para os visuais.
 
-## Sem imagem do Penpot
+## Sem imagem nenhuma
 
 Basta informar os ambientes (medidas e posição) em JSON. O agente pode montar o JSON a partir
-da conversa ("sala 5×3,6 na frente, cozinha 2,9×3,6 ao lado..."). O desenho cotado e o 3D são
-gerados a partir disso. Veja [modelo-de-dados.md](modelo-de-dados.md) para portas, janelas e
-cobertura.
+da conversa ("sala 5×3,6 na frente, cozinha 2,9×3,6 ao lado...") ou você usa o editor
+integrado. O desenho cotado e o 3D são gerados a partir disso. Veja
+[modelo-de-dados.md](modelo-de-dados.md) para portas, janelas e cobertura.

@@ -1,6 +1,7 @@
 """Build determinístico: SVG/PNG 2D, visualizador interativo, modelo 3D e página inicial."""
 from __future__ import annotations
 
+import html
 import json
 import shutil
 import subprocess
@@ -91,6 +92,13 @@ def gerar_tudo(raiz):
         _html_2d(f'Planta baixa — {p.get("nome", "Terreno")}', sub_pl, svg_pl), encoding="utf-8")
     gerados += [pl_svg, dir2d / "planta_baixa.html"]
 
+    # Editor de planta baixa (sem dependência do Penpot)
+    editor_html = (_ler("editor_planta.html")
+                   .replace("__NOME__", html.escape(str(p.get("nome", "Terreno"))))
+                   .replace("__PROJETO_JSON__", _json_js(p)))
+    (dir2d / "editor_planta.html").write_text(editor_html, encoding="utf-8")
+    gerados.append(dir2d / "editor_planta.html")
+
     # 3D modular
     for origem, destino in [
         (TEMPLATES / "visualizador3d.css", dir3d / "styles.css"),
@@ -135,14 +143,15 @@ def gerar_tudo(raiz):
     tipo_casa = "Terreno vazio" if (c.get("tipo") == "vazia" and not c.get("ambientes")) else {
         "existente": "Casa existente", "projetada": "Casa projetada"}.get(c.get("tipo"), c.get("tipo") or "Casa")
     cards = [
-        ("Implantação 2D", f"Terreno {area_t:.2f} m² · lote e entorno", "2d/implantacao.html", "Abrir planta interativa", "2d/implantacao.png"),
-        ("Planta baixa", f"{tipo_casa} · {c.get('area_interna_m2', 0):.2f} m² internos · {len(c.get('ambientes') or [])} ambientes", "2d/planta_baixa.html", "Abrir planta baixa", "2d/planta_baixa.png"),
-        ("Modelo 3D", "Órbita, cômodos, propostas e sol", "3d/index.html", "Abrir 3D interativo", None),
-        ("3D arquivo único", "Para abrir no celular sem servidor", "3d/standalone.html", "Abrir versão única", None),
+        ("Implantação 2D", f"Terreno {area_t:.2f} m² · lote e entorno", "2d/implantacao.html", "Abrir planta interativa", "2d/implantacao.png", ""),
+        ("Planta baixa", f"{tipo_casa} · {c.get('area_interna_m2', 0):.2f} m² internos · {len(c.get('ambientes') or [])} ambientes", "2d/planta_baixa.html", "Abrir planta baixa", "2d/planta_baixa.png", ""),
+        ("Editor de planta baixa", "Monte os ambientes no navegador, sem Penpot, e exporte quartos.json", "2d/editor_planta.html", "Abrir editor", None, "EDITAR"),
+        ("Modelo 3D", "Órbita, cômodos, propostas e sol", "3d/index.html", "Abrir 3D interativo", None, "3D"),
+        ("3D arquivo único", "Para abrir no celular sem servidor", "3d/standalone.html", "Abrir versão única", None, "3D"),
     ]
     cards_html = ""
-    for titulo_c, desc, link, cta, img in cards:
-        thumb = f'<img src="{img}" alt="">' if img else '<div class="sem-img">3D</div>'
+    for titulo_c, desc, link, cta, img, badge in cards:
+        thumb = f'<img src="{img}" alt="">' if img else f'<div class="sem-img">{badge}</div>'
         cards_html += f'''<a class="card" href="{link}">
           <div class="thumb">{thumb}</div>
           <div class="card-body"><h2>{titulo_c}</h2><p>{desc}</p><span>{cta} →</span></div>
@@ -174,6 +183,7 @@ def listar_gerados(raiz):
         "05_estudos_e_plantas/2d/implantacao.png",
         "05_estudos_e_plantas/2d/planta_baixa.html",
         "05_estudos_e_plantas/2d/planta_baixa.svg",
+        "05_estudos_e_plantas/2d/editor_planta.html",
         "05_estudos_e_plantas/2d/planta_baixa.png",
         "05_estudos_e_plantas/3d/index.html",
         "05_estudos_e_plantas/3d/standalone.html",

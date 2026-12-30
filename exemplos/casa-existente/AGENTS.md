@@ -15,7 +15,7 @@
 ## Fluxo resumido
 
 - Terreno: importar KML do Google Earth → `terreno.py kml arquivo.kml` → conferir medidas reais → `terreno.py medidas ...`.
-- Casa existente: `terreno.py casa imagem planta.png` (exportada do Penpot) → ler a imagem → cadastrar ambientes com `terreno.py casa ambientes quartos.json` → `terreno.py gerar`.
+- Casa existente: `terreno.py casa imagem planta.png` (Penpot ou qualquer ferramenta; também dá para usar o editor em `05_estudos_e_plantas/2d/editor_planta.html`) → ler a imagem → cadastrar ambientes com `terreno.py casa ambientes quartos.json` → `terreno.py gerar`.
 - Terreno vazio: `terreno.py casa vazia` → opcionalmente cadastrar casa projetada (mesmo fluxo de ambientes ou `casa poligono`).
 - Alterações: editar `projeto.json` → `terreno.py gerar` → `terreno.py snapshot salvar <nome>`.
 
@@ -30,7 +30,7 @@
 
 - `01_mapa_e_medicoes/` — KML original e capturas (base imutável)
 - `02_fotos_local/` — fotos originais (opcional)
-- `03_planta_baixa/penpot/` — imagens exportadas do Penpot (planta baixa)
+- `03_planta_baixa/` — imagens da planta baixa (exportação do Penpot, Figma, Excalidraw, croqui fotografado etc.)
 - `04_levantamento/` — anotações de campo (opcional)
 - `05_estudos_e_plantas/` — **gerado**: `index.html` (hub), `2d/` e `3d/`
 - `06_testes_visuais/` — imagens/referências de estudos (opcional)

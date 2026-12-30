@@ -208,14 +208,14 @@ def cmd_casa(args):
             raise SystemExit(f"Imagem não encontrada: {origem}")
         if origem.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp", ".svg"):
             raise SystemExit("Formato de imagem não suportado (use PNG, JPG, WEBP ou SVG).")
-        pasta = raiz / "03_planta_baixa" / "penpot"
+        pasta = raiz / "03_planta_baixa"
         pasta.mkdir(parents=True, exist_ok=True)
         nome = P.slug(origem.stem) + origem.suffix.lower()
         destino = pasta / nome
         if origem.resolve() != destino.resolve():
             shutil.copyfile(origem, destino)
         c["planta_imagem"] = destino.relative_to(raiz).as_posix()
-        c["planta_fonte"] = "Penpot"
+        c["planta_fonte"] = args.fonte or "imagem importada"
         if args.escala:
             c["planta_escala_px_m"] = float(args.escala)
         if args.largura_m:
@@ -224,10 +224,11 @@ def cmd_casa(args):
             c["tipo"] = args.tipo
         elif c.get("tipo") == "vazia":
             c["tipo"] = "projetada"
-        c.setdefault("fonte_medidas", "Planta Penpot (imagem) + medidas do usuário")
-        msg = (f"Imagem do Penpot importada: {c['planta_imagem']}\n"
+        c.setdefault("fonte_medidas", "Planta (imagem) + medidas do usuário")
+        msg = (f"Imagem da planta importada: {c['planta_imagem']} (fonte: {c['planta_fonte']})\n"
                f"Tipo da casa: {c['tipo']}.\n"
-               "Agora leia a imagem, confirme as medidas dos ambientes com o usuário e rode `casa ambientes quartos.json`.")
+               "Agora leia a imagem, confirme as medidas dos ambientes com o usuário e rode `casa ambientes quartos.json`. "
+               "Sem imagem? Abra o editor em 05_estudos_e_plantas/2d/editor_planta.html (ou `terreno.py editor`) e exporte quartos.json.")
     elif sub == "ambientes":
         dados = json.loads(Path(args.arquivo).read_text(encoding="utf-8"))
         if isinstance(dados, list):
@@ -379,6 +380,14 @@ def cmd_abrir(args):
     print(S.abrir(raiz, porta=args.porta, parar=args.parar, abrir_navegador=not args.sem_navegador))
 
 
+def cmd_editor(args):
+    raiz = raiz_ou_erro()
+    if not (raiz / "05_estudos_e_plantas" / "2d" / "editor_planta.html").exists():
+        G.gerar_tudo(raiz)
+    print("Editor de planta baixa:")
+    print(S.abrir(raiz, porta=args.porta, abrir_navegador=not args.sem_navegador))
+
+
 def main():
     ap = argparse.ArgumentParser(prog="terreno", description="terreno-studio — terreno, planta baixa e modelo 3D em poucos comandos")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -442,7 +451,8 @@ def main():
     c = cs.add_parser("imagem", help="Importa imagem da planta baixa exportada do Penpot")
     c.add_argument("arquivo")
     c.add_argument("--tipo", choices=["existente", "projetada"], default=None, help="existente (casa atual) ou projetada (terreno vazio)")
-    c.add_argument("--escala", type=float, help="Pixels por metro no desenho do Penpot")
+    c.add_argument("--fonte", help="Origem do desenho: Penpot, Figma, croqui, Excalidraw...")
+    c.add_argument("--escala", type=float, help="Pixels por metro no desenho de origem")
     c.add_argument("--largura-m", type=float, help="Largura real total da casa em metros")
     comum(c); c.set_defaults(func=cmd_casa)
     c = cs.add_parser("ambientes", help="Cadastra ambientes a partir de JSON")
@@ -500,6 +510,10 @@ def main():
     p.add_argument("--parar", action="store_true")
     p.add_argument("--sem-navegador", action="store_true")
     p.set_defaults(func=cmd_abrir)
+    p = sub.add_parser("editor", help="Abre o editor de planta baixa no navegador (sem Penpot)")
+    p.add_argument("--porta", type=int, default=8765)
+    p.add_argument("--sem-navegador", action="store_true")
+    p.set_defaults(func=cmd_editor)
 
     args = ap.parse_args()
     args.func(args)

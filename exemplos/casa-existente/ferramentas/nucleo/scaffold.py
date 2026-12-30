@@ -115,7 +115,7 @@ AGENTS_TEMPLATE = """# AGENTS.md — {nome}
 ## Fluxo resumido
 
 - Terreno: importar KML do Google Earth → `terreno.py kml arquivo.kml` → conferir medidas reais → `terreno.py medidas ...`.
-- Casa existente: `terreno.py casa imagem planta.png` (exportada do Penpot) → ler a imagem → cadastrar ambientes com `terreno.py casa ambientes quartos.json` → `terreno.py gerar`.
+- Casa existente: `terreno.py casa imagem planta.png` (Penpot ou qualquer ferramenta; também dá para usar o editor em `05_estudos_e_plantas/2d/editor_planta.html`) → ler a imagem → cadastrar ambientes com `terreno.py casa ambientes quartos.json` → `terreno.py gerar`.
 - Terreno vazio: `terreno.py casa vazia` → opcionalmente cadastrar casa projetada (mesmo fluxo de ambientes ou `casa poligono`).
 - Alterações: editar `projeto.json` → `terreno.py gerar` → `terreno.py snapshot salvar <nome>`.
 
@@ -130,7 +130,7 @@ AGENTS_TEMPLATE = """# AGENTS.md — {nome}
 
 - `01_mapa_e_medicoes/` — KML original e capturas (base imutável)
 - `02_fotos_local/` — fotos originais (opcional)
-- `03_planta_baixa/penpot/` — imagens exportadas do Penpot (planta baixa)
+- `03_planta_baixa/` — imagens da planta baixa (exportação do Penpot, Figma, Excalidraw, croqui fotografado etc.)
 - `04_levantamento/` — anotações de campo (opcional)
 - `05_estudos_e_plantas/` — **gerado**: `index.html` (hub), `2d/` e `3d/`
 - `06_testes_visuais/` — imagens/referências de estudos (opcional)
@@ -176,7 +176,7 @@ O hub abre em `05_estudos_e_plantas/index.html` com implantação 2D, planta bai
 
 - `projeto.json` — fonte única de verdade (terreno, casa, ambientes, propostas, notas)
 - `01_mapa_e_medicoes/` — KML e imagens de base
-- `03_planta_baixa/penpot/` — planta baixa exportada do Penpot
+- `03_planta_baixa/` — imagem da planta baixa (Penpot ou qualquer outra origem)
 - `05_estudos_e_plantas/` — saídas geradas (2D, 3D e hub)
 - `dados/snapshots/` — versões salvas
 - `ferramentas/` — CLI `terreno.py` e templates
@@ -234,7 +234,7 @@ def init_projeto(destino=".", nome=None, lat=None, lon=None, forcar=False):
     destino = Path(destino).resolve()
     destino.mkdir(parents=True, exist_ok=True)
     for sub in [
-        "01_mapa_e_medicoes", "02_fotos_local", "03_planta_baixa/penpot",
+        "01_mapa_e_medicoes", "02_fotos_local", "03_planta_baixa",
         "04_levantamento", "05_estudos_e_plantas/2d", "05_estudos_e_plantas/3d",
         "06_testes_visuais", "dados/snapshots", "ferramentas",
     ]:
@@ -400,6 +400,7 @@ def abrir(raiz, porta=8765, parar=False, abrir_navegador=True):
         "hub": f"http://127.0.0.1:{porta}/05_estudos_e_plantas/index.html",
         "implantacao": f"http://127.0.0.1:{porta}/05_estudos_e_plantas/2d/implantacao.html",
         "planta": f"http://127.0.0.1:{porta}/05_estudos_e_plantas/2d/planta_baixa.html",
+        "editor": f"http://127.0.0.1:{porta}/05_estudos_e_plantas/2d/editor_planta.html",
         "3d": f"http://127.0.0.1:{porta}/05_estudos_e_plantas/3d/index.html",
         "3d_unico": f"http://127.0.0.1:{porta}/05_estudos_e_plantas/3d/standalone.html",
     }

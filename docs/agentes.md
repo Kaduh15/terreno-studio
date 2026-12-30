@@ -81,7 +81,8 @@ distribuem versões com o frontmatter adequado para cada agente.
 
 ## MCP Penpot
 
-A skill `terreno-studio` não substitui o MCP `penpot`. Quando o usuário pedir para alterar a
-planta no próprio Penpot, o agente usa as ferramentas/plugin `plantas` e depois atualiza a
-imagem (`casa imagem`) e os `ambientes` no `projeto.json`. Veja
-[penpot-e-plantas.md](penpot-e-plantas.md).
+O MCP `penpot` é opcional. Sem ele, use o editor integrado
+(`05_estudos_e_plantas/2d/editor_planta.html` ou `/terreno-planta`), importe imagem de outro
+app/croqui (`casa imagem ... --fonte "..."`) ou monte `ambientes` pela conversa. Com Penpot
+disponível, o agente usa as ferramentas/plugin `plantas` e atualiza imagem e `ambientes` no
+`projeto.json`. Veja [penpot-e-plantas.md](penpot-e-plantas.md).

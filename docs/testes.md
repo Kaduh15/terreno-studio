@@ -16,8 +16,8 @@ O que é verificado:
    HTML 2D com script; 3D com `window.MODELO` e standalone único; snapshots no seletor.
 5. Importação de imagem do Penpot (`casa imagem`) e cálculo de área por `medidas --poligono`.
 6. Servidor local (`abrir --sem-navegador` → requisição HTTP → `abrir --parar`).
-7. Render 3D em navegador headless quando há Chromium/Helium no sistema: verifica
-   `data-pronto="1"` e ausência de `data-erro`.
+7. Render 3D e editor de planta em navegador headless quando há Chromium/Helium no sistema:
+   verifica `data-pronto="1"` e ausência de `data-erro`.
 8. Validação de sintaxe JavaScript com `node --check` quando `node` existe.
 
 Para testar manualmente o KML real do projeto original sem publicar os dados:

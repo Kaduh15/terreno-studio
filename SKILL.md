@@ -66,14 +66,24 @@ python3 ferramentas/terreno.py casa vazia
 `--json arquivo.json` permite mesclar alterações estruturadas em `projeto.json`. Use
 `--nota-status medida|estimativa|hipotese` para deixar claro o que é fato e o que é suposição.
 
-## 3. Casa e planta baixa com Penpot
+## 3. Casa e planta baixa (Penpot é opcional)
 
-O desenho da planta baixa é feito no **Penpot** (MCP `penpot` ou exportação de imagem).
-O terreno-studio recebe a planta como **imagem** e/ou como ambientes em medidas.
+O terreno-studio **não exige Penpot**. O desenho da planta pode vir de:
+1. **Editor integrado** (`05_estudos_e_plantas/2d/editor_planta.html` ou `terreno.py editor`):
+   o usuário adiciona/arrasta/redimensiona ambientes no navegador, pode carregar uma foto de
+   croqui como fundo e baixa `quartos.json`. Ideal para quem não tem Penpot nem MCP.
+2. **Qualquer ferramenta de desenho**: Penpot, Figma, Excalidraw, draw.io, LibreOffice Draw,
+   Slides, aplicativo de planta no celular ou croqui no papel fotografado. Exporte/use uma
+   imagem (PNG/JPG/SVG) e importe com `casa imagem ... --fonte "Nome da ferramenta"`.
+3. **Só conversa**: o usuário descreve os cômodos e medidas e o agente monta `quartos.json`.
 
-Fluxo quando a planta vem do Penpot:
+O Penpot (MCP `penpot` / skill `plantas`) continua sendo uma opção boa para quem tem o
+servidor, mas não é pré-requisito. O terreno-studio recebe a planta como **imagem** e/ou como
+ambientes em medidas.
 
-1. Importe a imagem exportada (PNG/JPG/SVG):
+Fluxo quando a planta vem de imagem (Penpot ou outra origem):
+
+1. Importe a imagem (PNG/JPG/SVG; opcionalmente informe `--fonte`):
    ```bash
    python3 ferramentas/terreno.py casa imagem planta.png --tipo existente
    # terreno vazio com casa a projetar: --tipo projetada
@@ -119,8 +129,16 @@ python3 ferramentas/terreno.py casa ambientes quartos.json
 
 Se o Penpot estiver acessível por MCP, você pode conferir/editar a planta no próprio Penpot
 (mantendo 100 px = 1 m e objetos separados por grupos) e exportar a imagem atualizada para
-`03_planta_baixa/penpot/`. A imagem não é lida automaticamente pela CLI: quem traduz a imagem
-em `ambientes` é o agente, com as medidas confirmadas pelo usuário.
+`03_planta_baixa/`. A imagem não é lida automaticamente pela CLI: quem traduz a imagem em
+`ambientes` é o agente, com as medidas confirmadas pelo usuário.
+
+**Sem Penpot nem imagem**: oriente o usuário a abrir o editor integrado
+(`python3 ferramentas/terreno.py editor` ou `05_estudos_e_plantas/2d/editor_planta.html`),
+adicionar os ambientes arrastando/definindo medidas, baixar `quartos.json` e rodar
+`python3 ferramentas/terreno.py casa ambientes quartos.json && python3 ferramentas/terreno.py gerar`.
+O editor aceita uma imagem de fundo (croqui fotografado/exportação de outro app) para copiar
+as medidas. Outra opção é simplesmente montar o JSON a partir das medidas que o usuário
+ditar, com posições relativas ("sala na frente à esquerda...").
 
 ## 4. Propostas, infraestrutura e notas
 
@@ -149,7 +167,8 @@ Saídas em `05_estudos_e_plantas/`:
 
 - `index.html` — hub com miniaturas e links;
 - `2d/implantacao.html`, `.svg`, `.png` — implantação interativa (camadas, zoom, trena);
-- `2d/planta_baixa.html`, `.svg`, `.png` — planta baixa cotada com portas/janelas e referência Penpot;
+- `2d/planta_baixa.html`, `.svg`, `.png` — planta baixa cotada com portas/janelas e imagem de referência (opcional);
+- `2d/editor_planta.html` — editor de ambientes no navegador (sem Penpot), exporta `quartos.json`;
 - `3d/index.html` — modelo 3D modular;
 - `3d/standalone.html` — arquivo único para celular/offline.
 

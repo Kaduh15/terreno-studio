@@ -675,7 +675,7 @@ def _painel_planta(out, p, px, py, pw, data_uri):
         if iy < y + 20:
             iy = y + 20
         if iy < py + 868 - 160:
-            out.append(f'<text x="{x0}" y="{iy - 8}" font-size="9.5" font-weight="700" fill="#64748b" letter-spacing="0.8">REFERÊNCIA PENPOT</text>')
+            out.append(f'<text x="{x0}" y="{iy - 8}" font-size="9.5" font-weight="700" fill="#64748b" letter-spacing="0.8">PLANTA DE REFERÊNCIA</text>')
             out.append(f'<rect x="{x0}" y="{iy}" width="{larg}" height="{h_img}" rx="4" fill="#ffffff" stroke="#cbd5e1"/>')
             out.append(f'<image href="{data_uri}" x="{x0 + 4}" y="{iy + 4}" width="{larg - 8}" height="{h_img - 8}" preserveAspectRatio="xMidYMid meet"/>')
     notas = p.get("notas") or []

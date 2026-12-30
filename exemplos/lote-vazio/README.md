@@ -21,7 +21,7 @@ O hub abre em `05_estudos_e_plantas/index.html` com implantação 2D, planta bai
 
 - `projeto.json` — fonte única de verdade (terreno, casa, ambientes, propostas, notas)
 - `01_mapa_e_medicoes/` — KML e imagens de base
-- `03_planta_baixa/penpot/` — planta baixa exportada do Penpot
+- `03_planta_baixa/` — imagem da planta baixa (Penpot ou qualquer outra origem)
 - `05_estudos_e_plantas/` — saídas geradas (2D, 3D e hub)
 - `dados/snapshots/` — versões salvas
 - `ferramentas/` — CLI `terreno.py` e templates

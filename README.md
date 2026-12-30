@@ -1,8 +1,8 @@
 # terreno-studio
 
 Kit replicável para transformar um terreno em estudo visual: **KML do Google Earth → medidas
-reais → planta baixa do Penpot (imagem) → implantação 2D interativa + planta baixa cotada +
-modelo 3D com simulação de sol**. Funciona com qualquer agente (OpenCode, Claude Code, Codex,
+reais → planta baixa (Penpot, editor integrado ou qualquer imagem/medidas) → implantação 2D
+interativa + planta baixa cotada + modelo 3D com simulação de sol**. Funciona com qualquer agente (OpenCode, Claude Code, Codex,
 Antigravity) e sem depender de o modelo reescrever visualizadores a cada pedido.
 
 ## O que ele gera
@@ -11,7 +11,8 @@ Antigravity) e sem depender de o modelo reescrever visualizadores a cada pedido.
 |---|---|
 | `05_estudos_e_plantas/index.html` | Hub com miniaturas, links e notas |
 | `05_estudos_e_plantas/2d/implantacao.html` | Implantação interativa: camadas, zoom, trena em metros, SVG e PNG |
-| `05_estudos_e_plantas/2d/planta_baixa.html` | Planta cotada com ambientes, portas, janelas e referência do Penpot |
+| `05_estudos_e_plantas/2d/planta_baixa.html` | Planta cotada com ambientes, portas, janelas e imagem de referência (opcional) |
+| `05_estudos_e_plantas/2d/editor_planta.html` | Editor de ambientes no navegador (sem Penpot): arrastar, redimensionar, fundo de croqui e exportar `quartos.json` |
 | `05_estudos_e_plantas/3d/index.html` | Modelo 3D: órbita, vistas, cômodos, coberturas/propostas, infraestrutura, sol por data/hora, passeio WASD e snapshots |
 | `05_estudos_e_plantas/3d/standalone.html` | Versão em arquivo único (abre no celular/offline) |
 
@@ -49,8 +50,8 @@ python3 ferramentas/terreno.py medidas --frente-face O --frente-metros 10 --fund
   --lado-norte 30 --lado-sul 30 --area 300
 
 # 3) Terreno vazio: nada mais a fazer na casa.
-#    Com casa: planta do Penpot exportada em imagem + ambientes medidos
-python3 ferramentas/terreno.py casa imagem planta_penpot.png --tipo existente
+#    Com casa: imagem de qualquer origem (Penpot opcional) + ambientes medidos
+python3 ferramentas/terreno.py casa imagem planta.png --tipo existente --fonte "Penpot"
 # (o agente lê a imagem, confirma medidas com você e grava quartos.json)
 python3 ferramentas/terreno.py casa ambientes quartos.json
 
@@ -88,9 +89,11 @@ Comandos disponíveis depois do `instalar.sh`:
 | `/terreno-snapshot` | Salva/lista versões |
 | `/terreno-status` | Resumo curto do projeto |
 
-Cada agente lê a skill [`SKILL.md`](SKILL.md) e o `AGENTS.md` criado no projeto. O desenho da
-planta baixa continua sendo feito no **Penpot** (MCP configurado no ambiente ou exportação de
-imagem). Veja [docs/penpot-e-plantas.md](docs/penpot-e-plantas.md) e
+Cada agente lê a skill [`SKILL.md`](SKILL.md) e o `AGENTS.md` criado no projeto. Para a planta
+baixa, o **Penpot é opcional**: quem tem servidor/MCP pode desenhar nele; quem não tem pode
+usar o editor integrado (`/terreno-planta` ou `2d/editor_planta.html`), qualquer app de
+desenho (Figma, Excalidraw, draw.io, Slides), um croqui no papel fotografado, ou apenas
+ditar as medidas dos cômodos. Veja [docs/penpot-e-plantas.md](docs/penpot-e-plantas.md) e
 [docs/agentes.md](docs/agentes.md).
 
 ## Estrutura do repositório
@@ -115,7 +118,7 @@ terreno-studio/
 
 - [Fluxo de trabalho](docs/fluxo-de-trabalho.md)
 - [Modelo de dados (`projeto.json`)](docs/modelo-de-dados.md)
-- [Penpot e planta baixa](docs/penpot-e-plantas.md)
+- [Planta baixa com ou sem Penpot](docs/penpot-e-plantas.md)
 - [Agentes e comandos](docs/agentes.md)
 - [KML, coordenadas e sol](docs/sol-e-kml.md)
 - [Análise do projeto original e decisões](docs/analise-projeto-original.md)

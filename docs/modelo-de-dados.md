@@ -35,7 +35,7 @@ O CLI normaliza campos ausentes e recalcula áreas/perímetros derivados ao salv
     "poligono": [[1.55, 4.05], [9.9, 4.05], [9.9, 11.5], [1.55, 11.5]],
     "poligono_estimado": [],
     "area_projecao_m2": 62.21,
-    "planta_imagem": "03_planta_baixa/penpot/planta.png",
+    "planta_imagem": "03_planta_baixa/planta.png",
     "planta_fonte": "Penpot",
     "paredes_m": 0.15,
     "pe_direito_m": 2.8,
@@ -100,8 +100,10 @@ O CLI normaliza campos ausentes e recalcula áreas/perímetros derivados ao salv
   - `ridge`: `"x"` (cumeeira L-O), `"y"` (cumeeira S-N) ou `"auto"` (maior dimensão).
   - `inclinacao_pct`: porcentagem de queda; `beiral_m`: beirais; `altura_cumeeira_m`:
     opcional em altura absoluta (sobrepõe a inclinação se maior que o topo das paredes).
-- `planta_imagem`: caminho relativo da imagem do Penpot copiada para
-  `03_planta_baixa/penpot/`. Aparece como referência na planta baixa (PNG/JPG/SVG até 3,5 MB).
+- `planta_imagem`: caminho relativo da imagem da planta (Penpot, Figma, Excalidraw, croqui
+  fotografado etc.) copiada para `03_planta_baixa/`. Aparece como referência na planta baixa
+  (PNG/JPG/SVG até 3,5 MB). `planta_fonte` registra a origem. Sem imagem, o editor integrado
+  (`2d/editor_planta.html`) ou o JSON de ambientes resolvem.
 
 ### `infraestrutura`
 - `tipo: "linha"` ou `"canal"`: `polilinha` + `largura_m`.

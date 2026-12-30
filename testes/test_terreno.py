@@ -83,6 +83,7 @@ class TestFluxoCompleto(unittest.TestCase):
             for rel in [
                 "index.html", "2d/implantacao.html", "2d/implantacao.svg",
                 "2d/planta_baixa.html", "2d/planta_baixa.svg",
+                "2d/editor_planta.html",
                 "3d/index.html", "3d/standalone.html", "3d/src/modelo.js",
                 "3d/src/app.js", "3d/styles.css", "3d/libs/three.min.js",
             ]:
@@ -97,6 +98,10 @@ class TestFluxoCompleto(unittest.TestCase):
             self.assertIn("data-layer=\"aberturas\"", pl)
             html2d = (base / "2d/implantacao.html").read_text(encoding="utf-8")
             self.assertIn("medicoes-overlay", html2d)
+            editor = (base / "2d/editor_planta.html").read_text(encoding="utf-8")
+            self.assertIn("window.PROJETO_EDITOR", editor)
+            self.assertIn("quartos.json", editor)
+            self.assertIn("Sala", editor)
             modelo_js = (base / "3d/src/modelo.js").read_text(encoding="utf-8")
             self.assertIn("window.MODELO", modelo_js)
             self.assertIn('"v1"', modelo_js)
@@ -128,12 +133,14 @@ class TestFluxoCompleto(unittest.TestCase):
             img = REPO / "exemplos" / "lote-vazio" / "05_estudos_e_plantas" / "2d" / "implantacao.png"
             if not img.exists():
                 self.skipTest("PNG de exemplo não gerado")
-            rodar(["casa", "imagem", str(img), "--tipo", "existente", "--escala", "100"], cwd=dest)
+            rodar(["casa", "imagem", str(img), "--tipo", "existente", "--escala", "100",
+                   "--fonte", "Croqui no papel"], cwd=dest)
             p = json.loads((dest / "projeto.json").read_text(encoding="utf-8"))
             self.assertEqual(p["casa"]["tipo"], "existente")
-            self.assertTrue(p["casa"]["planta_imagem"].startswith("03_planta_baixa/penpot/"))
+            self.assertTrue(p["casa"]["planta_imagem"].startswith("03_planta_baixa/"))
             self.assertTrue((dest / p["casa"]["planta_imagem"]).exists())
             self.assertEqual(p["casa"]["planta_escala_px_m"], 100.0)
+            self.assertEqual(p["casa"]["planta_fonte"], "Croqui no papel")
 
             rodar(["medidas", "--poligono", "0,0;10,0;10,20;0,20", "--frente-face", "O"], cwd=dest)
             p = json.loads((dest / "projeto.json").read_text(encoding="utf-8"))
@@ -199,6 +206,21 @@ class TestNavegador(unittest.TestCase):
         self.assertIn('data-pronto="1"', dom, "3D não inicializou: " + r.stderr[-500:])
         self.assertNotIn('data-erro="', dom)
         self.assertIn("Lote Vazio", dom)
+
+    def test_render_editor_headless(self):
+        chrome = self._chrome()
+        if not chrome:
+            self.skipTest("navegador headless ausente")
+        alvo = REPO / "exemplos" / "lote-vazio" / "05_estudos_e_plantas" / "2d" / "editor_planta.html"
+        if not alvo.exists():
+            self.skipTest("exemplo não gerado")
+        cmd = [chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
+               "--virtual-time-budget=3000", "--dump-dom", alvo.as_uri()]
+        r = subprocess.run(cmd, text=True, capture_output=True, timeout=60)
+        dom = r.stdout
+        self.assertIn('data-pronto="1"', dom, "editor não inicializou: " + r.stderr[-500:])
+        self.assertIn("Editor de planta baixa", dom)
+        self.assertIn("Sala", dom)
 
 
 if __name__ == "__main__":
