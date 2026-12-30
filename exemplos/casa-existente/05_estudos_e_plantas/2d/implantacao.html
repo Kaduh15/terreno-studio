@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Implantação — Casa Existente 16 × 31 m</title>
+<style>
+  :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'DejaVu Sans',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; min-height:100vh; }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:10px 18px; background:var(--panel); border-bottom:1px solid var(--border); }
+  .brand h1 { margin:0; font-size:15px; font-weight:700; }
+  .brand p { margin:2px 0 0; font-size:11.5px; color:var(--muted); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .btn, .toggle { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:11.5px; font-weight:500; cursor:pointer; user-select:none; }
+  .btn:hover, .toggle:hover { border-color:var(--accent); }
+  .btn.active { background:#0369a1; border-color:var(--accent); color:#fff; }
+  .toggle input { accent-color:var(--accent); margin:0; }
+  .status-bar { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; padding:6px 18px; background:#0b1220; border-bottom:1px solid var(--border); font-size:11.5px; color:var(--muted); }
+  .status-bar strong { color:var(--text); }
+  #medida-info { color:#fde68a; }
+  main { flex:1; position:relative; overflow:hidden; background:#0f172a; touch-action:none; }
+  #palco { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  #wrap { background:#fff; border-radius:8px; box-shadow:0 20px 50px rgba(0,0,0,.45); transform-origin:0 0; will-change:transform; }
+  #wrap svg { display:block; width:min(92vw, 1600px); height:auto; max-height:88vh; }
+  #wrap.medindo { cursor:crosshair; }
+  #wrap.arrastando { cursor:grabbing; }
+  .hint { position:absolute; bottom:10px; right:14px; font-size:11px; color:var(--muted); background:rgba(15,23,42,.82); padding:4px 8px; border-radius:5px; pointer-events:none; }
+  @media print { header,.status-bar,.hint { display:none !important; } body,main { background:#fff; } #palco { position:static; } #wrap { transform:none !important; box-shadow:none; } #wrap svg { width:100%; max-height:none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Implantação — Casa Existente 16 × 31 m</h1>
+    <p>5 vértices · 494.0 m²</p>
+  </div>
+  <div class="toolbar" id="toolbar">
+    <span id="toggles" style="display:flex;flex-wrap:wrap;gap:6px"></span>
+    <button id="btn-medir" class="btn" type="button">Trena</button>
+    <button id="btn-limpar" class="btn" type="button">Limpar</button>
+    <button id="btn-out" class="btn" type="button">−</button>
+    <button id="btn-reset" class="btn" type="button">100%</button>
+    <button id="btn-in" class="btn" type="button">+</button>
+    <button id="btn-imprimir" class="btn" type="button">Imprimir</button>
+  </div>
+</header>
+<div class="status-bar">
+  <div id="cursor-info">Passe o mouse sobre o desenho para ler as coordenadas em metros.</div>
+  <div id="medida-info">Use a Trena para medir qualquer distância em metros.</div>
+</div>
+<main>
+  <div id="palco"><div id="wrap"><svg id="site-plan-svg" data-ox="469.0000" data-oy="880.0000" data-scale="20.375000" data-modo="implantacao" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1040" width="1600" height="1040" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif"><defs>
+      <pattern id="hatchCasa" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#9a5b3a" stroke-width="1.1" stroke-opacity="0.4"/>
+      </pattern>
+      <pattern id="hatchFossa" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#b91c1c" stroke-width="1.1" stroke-opacity="0.55"/>
+        <line x1="0" y1="0" x2="6" y2="0" stroke="#b91c1c" stroke-width="1.1" stroke-opacity="0.55"/>
+      </pattern>
+      <clipPath id="clipMapa"><rect x="32" y="104" width="1200" height="900" rx="6"/></clipPath>
+    </defs><rect x="0" y="0" width="1600" height="1040" fill="#f1f5f9"/><rect x="16" y="16" width="1568" height="1008" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/><text x="36" y="50" font-size="22" font-weight="700" fill="#0f172a">IMPLANTAÇÃO — CASA EXISTENTE 16 × 31 M</text><text x="36" y="74" font-size="12.5" fill="#475569">Coordenadas -15.804897, -47.889943 · Base KML Google Earth · placemark terreno</text><rect x="1224" y="30" width="160" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1"/><text x="1236" y="47" font-size="9.5" font-weight="700" fill="#64748b" letter-spacing="0.6">ORIENTAÇÃO</text><text x="1236" y="63" font-size="12" font-weight="700" fill="#0f172a">Frente Sul</text><rect x="1404" y="30" width="164" height="42" rx="6" fill="#ecfdf5" stroke="#99f6e4"/><text x="1416" y="47" font-size="9.5" font-weight="700" fill="#0f766e" letter-spacing="0.6">FONTE</text><text x="1416" y="63" font-size="12" font-weight="700" fill="#0f766e">KML + medidas</text><rect x="32" y="104" width="1200" height="900" rx="6" fill="#fbfcfa" stroke="#e2e8f0"/><rect x="1248" y="104" width="320" height="900" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><g clip-path="url(#clipMapa)"><g data-layer="grade"><rect x="32" y="104" width="1200" height="900" fill="#fbfcfa"/><line x1="469.0" y1="104" x2="469.0" y2="1004" stroke="#cbd5e1" stroke-width="1"/><text x="469.0" y="996" text-anchor="middle" font-size="8.5" fill="#94a3b8">0 m</text><line x1="489.4" y1="104" x2="489.4" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="509.8" y1="104" x2="509.8" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="530.1" y1="104" x2="530.1" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="550.5" y1="104" x2="550.5" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="570.9" y1="104" x2="570.9" y2="1004" stroke="#cbd5e1" stroke-width="1"/><text x="570.9" y="996" text-anchor="middle" font-size="8.5" fill="#94a3b8">5 m</text><line x1="591.2" y1="104" x2="591.2" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="611.6" y1="104" x2="611.6" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="632.0" y1="104" x2="632.0" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="652.4" y1="104" x2="652.4" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="672.8" y1="104" x2="672.8" y2="1004" stroke="#cbd5e1" stroke-width="1"/><text x="672.8" y="996" text-anchor="middle" font-size="8.5" fill="#94a3b8">10 m</text><line x1="693.1" y1="104" x2="693.1" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="713.5" y1="104" x2="713.5" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="733.9" y1="104" x2="733.9" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="754.2" y1="104" x2="754.2" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="774.6" y1="104" x2="774.6" y2="1004" stroke="#cbd5e1" stroke-width="1"/><text x="774.6" y="996" text-anchor="middle" font-size="8.5" fill="#94a3b8">15 m</text><line x1="795.0" y1="104" x2="795.0" y2="1004" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="880.0" x2="1232" y2="880.0" stroke="#cbd5e1" stroke-width="1"/><text x="40" y="877.0" font-size="8.5" fill="#94a3b8">0 m</text><line x1="32" y1="859.6" x2="1232" y2="859.6" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="839.2" x2="1232" y2="839.2" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="818.9" x2="1232" y2="818.9" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="798.5" x2="1232" y2="798.5" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="778.1" x2="1232" y2="778.1" stroke="#cbd5e1" stroke-width="1"/><text x="40" y="775.1" font-size="8.5" fill="#94a3b8">5 m</text><line x1="32" y1="757.8" x2="1232" y2="757.8" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="737.4" x2="1232" y2="737.4" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="717.0" x2="1232" y2="717.0" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="696.6" x2="1232" y2="696.6" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="676.2" x2="1232" y2="676.2" stroke="#cbd5e1" stroke-width="1"/><text x="40" y="673.2" font-size="8.5" fill="#94a3b8">10 m</text><line x1="32" y1="655.9" x2="1232" y2="655.9" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="635.5" x2="1232" y2="635.5" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="615.1" x2="1232" y2="615.1" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="594.8" x2="1232" y2="594.8" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="574.4" x2="1232" y2="574.4" stroke="#cbd5e1" stroke-width="1"/><text x="40" y="571.4" font-size="8.5" fill="#94a3b8">15 m</text><line x1="32" y1="554.0" x2="1232" y2="554.0" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="533.6" x2="1232" y2="533.6" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="513.2" x2="1232" y2="513.2" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="492.9" x2="1232" y2="492.9" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="472.5" x2="1232" y2="472.5" stroke="#cbd5e1" stroke-width="1"/><text x="40" y="469.5" font-size="8.5" fill="#94a3b8">20 m</text><line x1="32" y1="452.1" x2="1232" y2="452.1" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="431.8" x2="1232" y2="431.8" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="411.4" x2="1232" y2="411.4" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="391.0" x2="1232" y2="391.0" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="370.6" x2="1232" y2="370.6" stroke="#cbd5e1" stroke-width="1"/><text x="40" y="367.6" font-size="8.5" fill="#94a3b8">25 m</text><line x1="32" y1="350.2" x2="1232" y2="350.2" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="329.9" x2="1232" y2="329.9" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="309.5" x2="1232" y2="309.5" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="289.1" x2="1232" y2="289.1" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="268.8" x2="1232" y2="268.8" stroke="#cbd5e1" stroke-width="1"/><text x="40" y="265.8" font-size="8.5" fill="#94a3b8">30 m</text><line x1="32" y1="248.4" x2="1232" y2="248.4" stroke="#eef2f6" stroke-width="0.6"/><line x1="32" y1="228.0" x2="1232" y2="228.0" stroke="#eef2f6" stroke-width="0.6"/></g><polygon points="469.00,880.00 795.00,880.00 795.00,329.88 693.12,228.00 469.00,248.38" fill="#eef5ea" stroke="#1f2937" stroke-width="2.4" stroke-linejoin="round"/><g data-layer="cotas"><rect x="603.7" y="890.8" width="56.6" height="18.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="632.0" y="903.7" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">16,00 m</text><rect x="786.7" y="595.7" width="56.6" height="18.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="815.0" y="608.6" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">27,00 m</text><rect x="732.9" y="255.5" width="50.5" height="18.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="758.2" y="268.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">7,07 m</text><rect x="550.9" y="209.0" width="56.6" height="18.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="579.3" y="221.9" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">11,05 m</text><rect x="420.7" y="554.9" width="56.6" height="18.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="449.0" y="567.9" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">31,00 m</text><circle cx="469.0" cy="880.0" r="3.2" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/><circle cx="795.0" cy="880.0" r="3.2" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/><circle cx="795.0" cy="329.9" r="3.2" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/><circle cx="693.1" cy="228.0" r="3.2" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/><circle cx="469.0" cy="248.4" r="3.2" fill="#ffffff" stroke="#1f2937" stroke-width="1.6"/><line x1="469.0" y1="164.0" x2="469.0" y2="222.0" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3,2"/><line x1="795.0" y1="164.0" x2="795.0" y2="222.0" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3,2"/><line x1="469.0" y1="170.0" x2="795.0" y2="170.0" stroke="#475569" stroke-width="1.1"/><line x1="469.0" y1="165.0" x2="469.0" y2="175.0" stroke="#475569" stroke-width="1.5"/><line x1="795.0" y1="165.0" x2="795.0" y2="175.0" stroke="#475569" stroke-width="1.5"/><rect x="567.1" y="160.8" width="129.7" height="18.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="632.0" y="173.7" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">largura L-O 16,00 m</text><line x1="401.0" y1="228.0" x2="463.0" y2="228.0" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3,2"/><line x1="401.0" y1="880.0" x2="463.0" y2="880.0" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3,2"/><line x1="407.0" y1="228.0" x2="407.0" y2="880.0" stroke="#475569" stroke-width="1.1"/><line x1="402.0" y1="228.0" x2="412.0" y2="228.0" stroke="#475569" stroke-width="1.5"/><line x1="402.0" y1="880.0" x2="412.0" y2="880.0" stroke="#475569" stroke-width="1.5"/><g transform="translate(399.0,554.0) rotate(-90)"><rect x="-80.1" y="-9.2" width="160.2" height="18.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="0.0" y="3.7" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">profundidade S-N 32,00 m</text></g></g><g data-layer="propostas"><polygon points="503.64,641.61 667.66,641.61 667.66,570.30 503.64,570.30" fill="#b45309" fill-opacity="0.18" stroke="#b45309" stroke-width="1.8" stroke-dasharray="6,4"/><rect x="496.4" y="596.7" width="178.4" height="18.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="585.6" y="609.6" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">Varanda dos fundos (estudo)</text></g><g data-layer="casa"><polygon points="500.58,797.48 670.71,797.48 670.71,645.69 500.58,645.69" fill="#f3e8dc" fill-opacity="0.95" stroke="#7c2d12" stroke-width="1.8"/><rect x="503.6" y="721.1" width="101.9" height="73.4" fill="#eadcc6" fill-opacity="0.85" stroke="#8a5a3b" stroke-width="0.9"/><text x="554.6" y="760.8" text-anchor="middle" font-size="10.0" font-weight="600" fill="#5b3a24">Sala</text><rect x="608.6" y="721.1" width="59.1" height="73.4" fill="#d8e3e8" fill-opacity="0.85" stroke="#8a5a3b" stroke-width="0.9"/><text x="638.1" y="760.8" text-anchor="middle" font-size="10.0" font-weight="600" fill="#5b3a24">Cozinha</text><rect x="503.6" y="648.7" width="69.3" height="69.3" fill="#e6d7e4" fill-opacity="0.85" stroke="#8a5a3b" stroke-width="0.9"/><text x="538.3" y="686.4" text-anchor="middle" font-size="10.0" font-weight="600" fill="#5b3a24">Quarto 1</text><rect x="576.0" y="648.7" width="28.5" height="69.3" fill="#cfe4e0" fill-opacity="0.85" stroke="#8a5a3b" stroke-width="0.9"/><rect x="607.5" y="648.7" width="60.1" height="69.3" fill="#e6d7e4" fill-opacity="0.85" stroke="#8a5a3b" stroke-width="0.9"/><text x="637.6" y="686.4" text-anchor="middle" font-size="10.0" font-weight="600" fill="#5b3a24">Quarto 2</text><rect x="502.5" y="712.3" width="166.2" height="18.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="585.6" y="725.3" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7c2d12" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">Casa existente · 62,21 m²</text></g><g data-layer="infra"><path d="M 703.3,411.4 L 733.9,228.0" fill="none" stroke="#7dd3fc" stroke-width="27.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/><path d="M 703.3,411.4 L 733.9,228.0" fill="none" stroke="#0284c7" stroke-width="24.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="651.5" y="194.8" width="164.8" height="18.0" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="733.9" y="207.3" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">Canal de drenagem (estudo)</text><rect x="698.2" y="492.9" width="30.6" height="40.8" fill="url(#hatchFossa)" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4,3"/><rect x="665.9" y="471.9" width="95.2" height="18.0" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="713.5" y="484.4" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">Fossa (estudo)</text></g><g data-layer="sol"><g transform="translate(1186,162)">
+      <circle r="30" fill="#ffffff" fill-opacity="0.9" stroke="#94a3b8" stroke-width="1"/>
+      <path d="M0,-22 L7,4 L0,0 L-7,4 Z" fill="#0f766e"/>
+      <text x="0" y="-28" text-anchor="middle" font-size="9" font-weight="700" fill="#0f766e" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">N</text>
+      <text x="27" y="4" text-anchor="end" font-size="8" fill="#64748b" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">L</text>
+      <text x="0" y="28" text-anchor="middle" font-size="8" fill="#64748b" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">S</text>
+      <text x="-27" y="4" text-anchor="start" font-size="8" fill="#64748b" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">O</text>
+    </g><circle cx="1206" cy="530" r="5.0" fill="#d97706"/><line x1="1213.2" y1="530.0" x2="1217.0" y2="530.0" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="1211.1" y1="535.1" x2="1213.8" y2="537.8" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="1206.0" y1="537.1" x2="1206.0" y2="541.0" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="1200.9" y1="535.1" x2="1198.2" y2="537.8" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="1198.8" y1="530.0" x2="1195.0" y2="530.0" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="1200.9" y1="524.9" x2="1198.2" y2="522.2" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="1206.0" y1="522.9" x2="1206.0" y2="519.0" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="1211.1" y1="524.9" x2="1213.8" y2="522.2" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><rect x="1119.8" y="549.2" width="102.2" height="17.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="1222.0" y="561.3" text-anchor="end" font-size="9.5" font-weight="700" fill="#b45309" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">Nascente · Leste</text><circle cx="54" cy="530" r="5.0" fill="#d97706"/><line x1="61.1" y1="530.0" x2="65.0" y2="530.0" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="59.1" y1="535.1" x2="61.8" y2="537.8" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="54.0" y1="537.1" x2="54.0" y2="541.0" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="48.9" y1="535.1" x2="46.2" y2="537.8" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="46.9" y1="530.0" x2="43.0" y2="530.0" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="48.9" y1="524.9" x2="46.2" y2="522.2" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="54.0" y1="522.9" x2="54.0" y2="519.0" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><line x1="59.1" y1="524.9" x2="61.8" y2="522.2" stroke="#d97706" stroke-width="1.6" stroke-linecap="round"/><rect x="38.0" y="549.2" width="91.1" height="17.5" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="0.6"/><text x="38.0" y="561.3" text-anchor="start" font-size="9.5" font-weight="700" fill="#b45309" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">Poente · Oeste</text></g><g transform="translate(1090,972)"><rect x="0.0" y="0" width="50.9" height="7" fill="#0f172a" stroke="#0f172a" stroke-width="1"/><rect x="50.9" y="0" width="50.9" height="7" fill="#ffffff" stroke="#0f172a" stroke-width="1"/><text x="0.0" y="-6" text-anchor="start" font-size="9.5" font-weight="600" fill="#0f172a" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">0</text><text x="50.9" y="-6" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">2.5</text><text x="101.9" y="-6" text-anchor="end" font-size="9.5" font-weight="600" fill="#0f172a" font-family="'DejaVu Sans', 'Liberation Sans', Arial, sans-serif">5 m</text></g></g><text x="1266" y="128" font-size="10.5" font-weight="700" fill="#64748b" letter-spacing="1">RESUMO DO TERRENO</text><text x="1266" y="162" font-size="28" font-weight="700" fill="#0f172a">494,00 <tspan font-size="13" font-weight="600" fill="#475569">m²</tspan></text><text x="1266" y="180" font-size="11" fill="#475569">Perímetro 92,12 m · 5 vértices</text><text x="1266" y="206" font-size="10" fill="#64748b">Largura L-O (caixa)</text><text x="1550" y="206" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">16,00 m</text><line x1="1266" y1="213" x2="1550" y2="213" stroke="#e2e8f0" stroke-width="0.8"/><text x="1266" y="230" font-size="10" fill="#64748b">Profundidade S-N</text><text x="1550" y="230" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">32,00 m</text><line x1="1266" y1="237" x2="1550" y2="237" stroke="#e2e8f0" stroke-width="0.8"/><text x="1266" y="254" font-size="10" fill="#64748b">Fonte</text><text x="1550" y="254" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">KML Google Earth</text><line x1="1266" y1="261" x2="1550" y2="261" stroke="#e2e8f0" stroke-width="0.8"/><text x="1266" y="278" font-size="10" fill="#64748b">Medido · frente</text><text x="1550" y="278" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">16.0</text><line x1="1266" y1="285" x2="1550" y2="285" stroke="#e2e8f0" stroke-width="0.8"/><text x="1266" y="302" font-size="10" fill="#64748b">Medido · fundos</text><text x="1550" y="302" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">15.0</text><line x1="1266" y1="309" x2="1550" y2="309" stroke="#e2e8f0" stroke-width="0.8"/><text x="1266" y="326" font-size="10" fill="#64748b">Medido · lateral norte</text><text x="1550" y="326" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">27.0</text><line x1="1266" y1="333" x2="1550" y2="333" stroke="#e2e8f0" stroke-width="0.8"/><text x="1266" y="350" font-size="10" fill="#64748b">Medido · lateral sul</text><text x="1550" y="350" text-anchor="end" font-size="10.5" font-weight="600" fill="#0f172a">31.0</text><line x1="1266" y1="357" x2="1550" y2="357" stroke="#e2e8f0" stroke-width="0.8"/><text x="1266" y="382" font-size="10.5" font-weight="700" fill="#64748b" letter-spacing="1">ARESTAS DO TERRENO</text><text x="1266" y="398" font-size="9.5" fill="#64748b">Lado 1 · L</text><text x="1550" y="398" text-anchor="end" font-size="9.8" font-weight="600" fill="#334155">16,00 m · 90°</text><text x="1266" y="413" font-size="9.5" fill="#64748b">Lado 2 · N</text><text x="1550" y="413" text-anchor="end" font-size="9.8" font-weight="600" fill="#334155">27,00 m · 0°</text><text x="1266" y="428" font-size="9.5" fill="#64748b">Lado 3 · NO</text><text x="1550" y="428" text-anchor="end" font-size="9.8" font-weight="600" fill="#334155">7,07 m · 315°</text><text x="1266" y="443" font-size="9.5" fill="#64748b">Lado 4 · O</text><text x="1550" y="443" text-anchor="end" font-size="9.8" font-weight="600" fill="#334155">11,05 m · 265°</text><text x="1266" y="458" font-size="9.5" fill="#64748b">Lado 5 · S</text><text x="1550" y="458" text-anchor="end" font-size="9.8" font-weight="600" fill="#334155">31,00 m · 180°</text><text x="1266" y="485" font-size="10.5" font-weight="700" fill="#64748b" letter-spacing="1">CASA</text><text x="1266" y="505" font-size="11" fill="#334155">Projeção: <tspan font-weight="700">62,21 m²</tspan></text><text x="1266" y="523" font-size="11" fill="#334155">Área interna: <tspan font-weight="700">54,79 m²</tspan> · 5 ambientes</text><text x="1266" y="541" font-size="10" fill="#64748b">Fonte: KML (polígono aproximado)</text><text x="1266" y="569" font-size="10.5" font-weight="700" fill="#64748b" letter-spacing="1">LEGENDA</text><rect x="1266" y="578" width="14" height="10" fill="#eef5ea" stroke="#1f2937" stroke-width="1"/><text x="1288" y="587" font-size="10" fill="#334155">Terreno (polígono)</text><rect x="1266" y="595" width="14" height="10" fill="#f3e8dc" stroke="#7c2d12" stroke-width="1"/><text x="1288" y="604" font-size="10" fill="#334155">Casa / ambientes</text><rect x="1266" y="612" width="14" height="10" fill="url(#hatchFossa)" stroke="#b91c1c" stroke-width="1"/><text x="1288" y="621" font-size="10" fill="#334155">Fossa / infra</text><rect x="1266" y="629" width="14" height="10" fill="#7dd3fc" stroke="#0284c7" stroke-width="1"/><text x="1288" y="638" font-size="10" fill="#334155">Linha / canal</text><text x="1266" y="665" font-size="10.5" font-weight="700" fill="#64748b" letter-spacing="1">NOTAS</text><circle cx="1270" cy="677" r="3" fill="#b45309"/><text x="1279" y="681" font-size="9.3" fill="#475569">Casa existente com 5 ambientes; planta</text><circle cx="1270" cy="690" r="3" fill="#b45309"/><text x="1279" y="694" font-size="9.3" fill="#475569">pode ser desenhada no Penpot e importada</text><circle cx="1270" cy="703" r="3" fill="#b45309"/><text x="1279" y="707" font-size="9.3" fill="#475569">como imagem de referência.</text><text x="1266" y="984" font-size="8.5" fill="#94a3b8">terreno-studio · gerado em 30/12/2026 20:13</text><text x="1266" y="998" font-size="8.5" fill="#94a3b8">Planejamento visual — conferir medidas em campo.</text><rect x="32" y="104" width="1200" height="900" rx="6" fill="none" stroke="#cbd5e1"/></svg></div></div>
+  <div class="hint">Arraste para mover · roda do mouse para zoom · duplo clique volta a 100%</div>
+</main>
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const wrap = document.getElementById('wrap');
+  const svg = wrap.querySelector('svg');
+  const palco = document.getElementById('palco');
+  const ox = parseFloat(svg.dataset.ox), oy = parseFloat(svg.dataset.oy), sc = parseFloat(svg.dataset.scale);
+  const temCoord = isFinite(ox) && isFinite(oy) && sc > 0;
+  const ROTULOS = { grade:'Grade 1 m / 5 m', cotas:'Cotas', casa:'Casa / ambientes', propostas:'Propostas', infra:'Infraestrutura', sol:'Norte / sol', aberturas:'Portas e janelas' };
+  const toggles = document.getElementById('toggles');
+  svg.querySelectorAll(':scope > g[data-layer]').forEach(g => {
+    const layer = g.dataset.layer;
+    const label = document.createElement('label');
+    label.className = 'toggle';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = !g.style.display || g.style.display !== 'none';
+    cb.addEventListener('change', () => { g.style.display = cb.checked ? '' : 'none'; });
+    label.append(cb, document.createTextNode(ROTULOS[layer] || layer));
+    toggles.append(label);
+  });
+
+  let k = 1, tx = 0, ty = 0;
+  const aplicar = () => { wrap.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`; };
+  const centralizar = () => {
+    const wr = wrap.getBoundingClientRect(), pr = palco.getBoundingClientRect();
+    k = 1;
+    tx = (pr.width - wr.width) / 2;
+    ty = (pr.height - wr.height) / 2;
+    aplicar();
+  };
+  setTimeout(centralizar, 40);
+  window.addEventListener('resize', centralizar);
+  document.getElementById('btn-in').onclick = () => { k = Math.min(6, k * 1.2); aplicar(); };
+  document.getElementById('btn-out').onclick = () => { k = Math.max(0.3, k / 1.2); aplicar(); };
+  document.getElementById('btn-reset').onclick = centralizar;
+  document.getElementById('btn-imprimir').onclick = () => window.print();
+
+  // Pan
+  let arrastando = false, sx = 0, sy = 0, stx = 0, sty = 0;
+  palco.addEventListener('pointerdown', e => {
+    if (modoMedir) return;
+    if (e.target.closest('button')) return;
+    arrastando = true; sx = e.clientX; sy = e.clientY; stx = tx; sty = ty;
+    wrap.classList.add('arrastando');
+    palco.setPointerCapture(e.pointerId);
+  });
+  palco.addEventListener('pointermove', e => {
+    if (arrastando) { tx = stx + e.clientX - sx; ty = sty + e.clientY - sy; aplicar(); return; }
+    if (!temCoord) return;
+    const p = pontoSvg(e);
+    if (p) {
+      const xm = (p.x - ox) / sc, ym = (oy - p.y) / sc;
+      document.getElementById('cursor-info').innerHTML = `Coordenadas: <strong>X = ${xm.toFixed(2).replace('.', ',')} m · Y = ${ym.toFixed(2).replace('.', ',')} m</strong> (origem no canto sudoeste · +X Leste · +Y Norte)`;
+    }
+  });
+  const soltar = e => { if (arrastando) { arrastando = false; wrap.classList.remove('arrastando'); } };
+  palco.addEventListener('pointerup', soltar);
+  palco.addEventListener('pointercancel', soltar);
+  palco.addEventListener('wheel', e => {
+    e.preventDefault();
+    const fator = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    const nk = Math.min(6, Math.max(0.3, k * fator));
+    const r = palco.getBoundingClientRect();
+    const cx = e.clientX - r.left, cy = e.clientY - r.top;
+    tx = cx - (cx - tx) * (nk / k);
+    ty = cy - (cy - ty) * (nk / k);
+    k = nk; aplicar();
+  }, { passive:false });
+  palco.addEventListener('dblclick', centralizar);
+
+  function pontoSvg(e) {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const m = svg.getScreenCTM();
+    if (!m) return null;
+    const q = pt.matrixTransform(m.inverse());
+    return { x:q.x, y:q.y };
+  }
+
+  // Trena
+  let modoMedir = false, pontos = [];
+  const overlay = document.createElementNS(NS, 'g');
+  overlay.setAttribute('id', 'medicoes-overlay');
+  svg.append(overlay);
+  const btnMedir = document.getElementById('btn-medir');
+  const info = document.getElementById('medida-info');
+  btnMedir.onclick = () => {
+    modoMedir = !modoMedir;
+    btnMedir.classList.toggle('active', modoMedir);
+    wrap.classList.toggle('medindo', modoMedir);
+    pontos = [];
+    info.textContent = modoMedir ? 'Clique no primeiro ponto.' : 'Trena desligada.';
+  };
+  document.getElementById('btn-limpar').onclick = () => { overlay.replaceChildren(); pontos = []; info.textContent = 'Medições limpas.'; };
+  svg.addEventListener('click', e => {
+    if (!modoMedir) return;
+    const p = pontoSvg(e);
+    if (!p) return;
+    pontos.push(p);
+    const circ = document.createElementNS(NS, 'circle');
+    circ.setAttribute('cx', p.x); circ.setAttribute('cy', p.y); circ.setAttribute('r', 4);
+    circ.setAttribute('fill', '#f59e0b'); circ.setAttribute('stroke', '#fff'); circ.setAttribute('stroke-width', 1.5);
+    overlay.append(circ);
+    if (pontos.length === 1) {
+      info.textContent = 'Clique no segundo ponto.';
+      return;
+    }
+    const a = pontos[0], b = pontos[1];
+    const dist = temCoord ? Math.hypot((b.x - a.x), (b.y - a.y)) / sc : 0;
+    const linha = document.createElementNS(NS, 'line');
+    linha.setAttribute('x1', a.x); linha.setAttribute('y1', a.y); linha.setAttribute('x2', b.x); linha.setAttribute('y2', b.y);
+    linha.setAttribute('stroke', '#f59e0b'); linha.setAttribute('stroke-width', 2); linha.setAttribute('stroke-dasharray', '6,4');
+    overlay.append(linha);
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const g = document.createElementNS(NS, 'g');
+    const r = document.createElementNS(NS, 'rect');
+    const txt = dist.toFixed(2).replace('.', ',') + ' m';
+    const w = txt.length * 7 + 14;
+    r.setAttribute('x', mx - w / 2); r.setAttribute('y', my - 20); r.setAttribute('width', w); r.setAttribute('height', 20);
+    r.setAttribute('rx', 4); r.setAttribute('fill', '#f59e0b'); r.setAttribute('fill-opacity', .95);
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', mx); t.setAttribute('y', my - 6); t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-size', 11); t.setAttribute('font-weight', 700); t.setAttribute('fill', '#fff'); t.setAttribute('font-family', 'DejaVu Sans, sans-serif');
+    t.textContent = txt;
+    g.append(r, t); overlay.append(g);
+    info.innerHTML = `Distância medida: <strong>${txt}</strong>`;
+    pontos = [];
+  });
+  document.body.dataset.pronto = '1';
+})();
+</script>
+</body>
+</html>

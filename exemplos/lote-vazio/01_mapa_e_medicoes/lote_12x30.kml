@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<Placemark><name>lote</name><Polygon><outerBoundaryIs><LinearRing><coordinates>-47.8820000000,-15.7950000000,0 -47.8818879999,-15.7950000000,0 -47.8818879999,-15.7947288910,0 -47.8820000000,-15.7947288910,0 -47.8820000000,-15.7950000000,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>
+</Document></kml>

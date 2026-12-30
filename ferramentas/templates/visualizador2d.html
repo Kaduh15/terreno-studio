@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__TITULO__</title>
+<style>
+  :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'DejaVu Sans',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; min-height:100vh; }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:10px 18px; background:var(--panel); border-bottom:1px solid var(--border); }
+  .brand h1 { margin:0; font-size:15px; font-weight:700; }
+  .brand p { margin:2px 0 0; font-size:11.5px; color:var(--muted); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .btn, .toggle { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:6px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:11.5px; font-weight:500; cursor:pointer; user-select:none; }
+  .btn:hover, .toggle:hover { border-color:var(--accent); }
+  .btn.active { background:#0369a1; border-color:var(--accent); color:#fff; }
+  .toggle input { accent-color:var(--accent); margin:0; }
+  .status-bar { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; padding:6px 18px; background:#0b1220; border-bottom:1px solid var(--border); font-size:11.5px; color:var(--muted); }
+  .status-bar strong { color:var(--text); }
+  #medida-info { color:#fde68a; }
+  main { flex:1; position:relative; overflow:hidden; background:#0f172a; touch-action:none; }
+  #palco { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  #wrap { background:#fff; border-radius:8px; box-shadow:0 20px 50px rgba(0,0,0,.45); transform-origin:0 0; will-change:transform; }
+  #wrap svg { display:block; width:min(92vw, 1600px); height:auto; max-height:88vh; }
+  #wrap.medindo { cursor:crosshair; }
+  #wrap.arrastando { cursor:grabbing; }
+  .hint { position:absolute; bottom:10px; right:14px; font-size:11px; color:var(--muted); background:rgba(15,23,42,.82); padding:4px 8px; border-radius:5px; pointer-events:none; }
+  @media print { header,.status-bar,.hint { display:none !important; } body,main { background:#fff; } #palco { position:static; } #wrap { transform:none !important; box-shadow:none; } #wrap svg { width:100%; max-height:none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>__TITULO__</h1>
+    <p>__SUBTITULO__</p>
+  </div>
+  <div class="toolbar" id="toolbar">
+    <span id="toggles" style="display:flex;flex-wrap:wrap;gap:6px"></span>
+    <button id="btn-medir" class="btn" type="button">Trena</button>
+    <button id="btn-limpar" class="btn" type="button">Limpar</button>
+    <button id="btn-out" class="btn" type="button">−</button>
+    <button id="btn-reset" class="btn" type="button">100%</button>
+    <button id="btn-in" class="btn" type="button">+</button>
+    <button id="btn-imprimir" class="btn" type="button">Imprimir</button>
+  </div>
+</header>
+<div class="status-bar">
+  <div id="cursor-info">Passe o mouse sobre o desenho para ler as coordenadas em metros.</div>
+  <div id="medida-info">Use a Trena para medir qualquer distância em metros.</div>
+</div>
+<main>
+  <div id="palco"><div id="wrap">__SVG__</div></div>
+  <div class="hint">Arraste para mover · roda do mouse para zoom · duplo clique volta a 100%</div>
+</main>
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const wrap = document.getElementById('wrap');
+  const svg = wrap.querySelector('svg');
+  const palco = document.getElementById('palco');
+  const ox = parseFloat(svg.dataset.ox), oy = parseFloat(svg.dataset.oy), sc = parseFloat(svg.dataset.scale);
+  const temCoord = isFinite(ox) && isFinite(oy) && sc > 0;
+  const ROTULOS = { grade:'Grade 1 m / 5 m', cotas:'Cotas', casa:'Casa / ambientes', propostas:'Propostas', infra:'Infraestrutura', sol:'Norte / sol', aberturas:'Portas e janelas' };
+  const toggles = document.getElementById('toggles');
+  svg.querySelectorAll(':scope > g[data-layer]').forEach(g => {
+    const layer = g.dataset.layer;
+    const label = document.createElement('label');
+    label.className = 'toggle';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = !g.style.display || g.style.display !== 'none';
+    cb.addEventListener('change', () => { g.style.display = cb.checked ? '' : 'none'; });
+    label.append(cb, document.createTextNode(ROTULOS[layer] || layer));
+    toggles.append(label);
+  });
+
+  let k = 1, tx = 0, ty = 0;
+  const aplicar = () => { wrap.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`; };
+  const centralizar = () => {
+    const wr = wrap.getBoundingClientRect(), pr = palco.getBoundingClientRect();
+    k = 1;
+    tx = (pr.width - wr.width) / 2;
+    ty = (pr.height - wr.height) / 2;
+    aplicar();
+  };
+  setTimeout(centralizar, 40);
+  window.addEventListener('resize', centralizar);
+  document.getElementById('btn-in').onclick = () => { k = Math.min(6, k * 1.2); aplicar(); };
+  document.getElementById('btn-out').onclick = () => { k = Math.max(0.3, k / 1.2); aplicar(); };
+  document.getElementById('btn-reset').onclick = centralizar;
+  document.getElementById('btn-imprimir').onclick = () => window.print();
+
+  // Pan
+  let arrastando = false, sx = 0, sy = 0, stx = 0, sty = 0;
+  palco.addEventListener('pointerdown', e => {
+    if (modoMedir) return;
+    if (e.target.closest('button')) return;
+    arrastando = true; sx = e.clientX; sy = e.clientY; stx = tx; sty = ty;
+    wrap.classList.add('arrastando');
+    palco.setPointerCapture(e.pointerId);
+  });
+  palco.addEventListener('pointermove', e => {
+    if (arrastando) { tx = stx + e.clientX - sx; ty = sty + e.clientY - sy; aplicar(); return; }
+    if (!temCoord) return;
+    const p = pontoSvg(e);
+    if (p) {
+      const xm = (p.x - ox) / sc, ym = (oy - p.y) / sc;
+      document.getElementById('cursor-info').innerHTML = `Coordenadas: <strong>X = ${xm.toFixed(2).replace('.', ',')} m · Y = ${ym.toFixed(2).replace('.', ',')} m</strong> (origem no canto sudoeste · +X Leste · +Y Norte)`;
+    }
+  });
+  const soltar = e => { if (arrastando) { arrastando = false; wrap.classList.remove('arrastando'); } };
+  palco.addEventListener('pointerup', soltar);
+  palco.addEventListener('pointercancel', soltar);
+  palco.addEventListener('wheel', e => {
+    e.preventDefault();
+    const fator = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    const nk = Math.min(6, Math.max(0.3, k * fator));
+    const r = palco.getBoundingClientRect();
+    const cx = e.clientX - r.left, cy = e.clientY - r.top;
+    tx = cx - (cx - tx) * (nk / k);
+    ty = cy - (cy - ty) * (nk / k);
+    k = nk; aplicar();
+  }, { passive:false });
+  palco.addEventListener('dblclick', centralizar);
+
+  function pontoSvg(e) {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const m = svg.getScreenCTM();
+    if (!m) return null;
+    const q = pt.matrixTransform(m.inverse());
+    return { x:q.x, y:q.y };
+  }
+
+  // Trena
+  let modoMedir = false, pontos = [];
+  const overlay = document.createElementNS(NS, 'g');
+  overlay.setAttribute('id', 'medicoes-overlay');
+  svg.append(overlay);
+  const btnMedir = document.getElementById('btn-medir');
+  const info = document.getElementById('medida-info');
+  btnMedir.onclick = () => {
+    modoMedir = !modoMedir;
+    btnMedir.classList.toggle('active', modoMedir);
+    wrap.classList.toggle('medindo', modoMedir);
+    pontos = [];
+    info.textContent = modoMedir ? 'Clique no primeiro ponto.' : 'Trena desligada.';
+  };
+  document.getElementById('btn-limpar').onclick = () => { overlay.replaceChildren(); pontos = []; info.textContent = 'Medições limpas.'; };
+  svg.addEventListener('click', e => {
+    if (!modoMedir) return;
+    const p = pontoSvg(e);
+    if (!p) return;
+    pontos.push(p);
+    const circ = document.createElementNS(NS, 'circle');
+    circ.setAttribute('cx', p.x); circ.setAttribute('cy', p.y); circ.setAttribute('r', 4);
+    circ.setAttribute('fill', '#f59e0b'); circ.setAttribute('stroke', '#fff'); circ.setAttribute('stroke-width', 1.5);
+    overlay.append(circ);
+    if (pontos.length === 1) {
+      info.textContent = 'Clique no segundo ponto.';
+      return;
+    }
+    const a = pontos[0], b = pontos[1];
+    const dist = temCoord ? Math.hypot((b.x - a.x), (b.y - a.y)) / sc : 0;
+    const linha = document.createElementNS(NS, 'line');
+    linha.setAttribute('x1', a.x); linha.setAttribute('y1', a.y); linha.setAttribute('x2', b.x); linha.setAttribute('y2', b.y);
+    linha.setAttribute('stroke', '#f59e0b'); linha.setAttribute('stroke-width', 2); linha.setAttribute('stroke-dasharray', '6,4');
+    overlay.append(linha);
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const g = document.createElementNS(NS, 'g');
+    const r = document.createElementNS(NS, 'rect');
+    const txt = dist.toFixed(2).replace('.', ',') + ' m';
+    const w = txt.length * 7 + 14;
+    r.setAttribute('x', mx - w / 2); r.setAttribute('y', my - 20); r.setAttribute('width', w); r.setAttribute('height', 20);
+    r.setAttribute('rx', 4); r.setAttribute('fill', '#f59e0b'); r.setAttribute('fill-opacity', .95);
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', mx); t.setAttribute('y', my - 6); t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-size', 11); t.setAttribute('font-weight', 700); t.setAttribute('fill', '#fff'); t.setAttribute('font-family', 'DejaVu Sans, sans-serif');
+    t.textContent = txt;
+    g.append(r, t); overlay.append(g);
+    info.innerHTML = `Distância medida: <strong>${txt}</strong>`;
+    pontos = [];
+  });
+  document.body.dataset.pronto = '1';
+})();
+</script>
+</body>
+</html>

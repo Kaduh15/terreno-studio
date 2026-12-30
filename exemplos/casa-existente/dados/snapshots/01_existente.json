@@ -1,0 +1,339 @@
+{
+  "schema": "terreno-studio/1",
+  "nome": "Casa Existente 16 × 31 m",
+  "localizacao": {
+    "lat": -15.8048972,
+    "lon": -47.8899428,
+    "endereco": "",
+    "fuso": null
+  },
+  "orientacao": {
+    "frente": "S",
+    "observacao": ""
+  },
+  "terreno": {
+    "fonte": "kml",
+    "poligono": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        16.0,
+        0.0
+      ],
+      [
+        16.0,
+        27.0
+      ],
+      [
+        11.0,
+        32.0
+      ],
+      [
+        0.0,
+        31.0
+      ]
+    ],
+    "area_m2": 494.0,
+    "perimetro_m": 92.12,
+    "kml": {
+      "origem_geo": {
+        "lat": -15.8048972,
+        "lon": -47.8899428,
+        "rotacao_graus": 0.0
+      },
+      "placemark": "terreno",
+      "projecao": "local-equiretangular",
+      "arestas": [
+        {
+          "de": [
+            0.0,
+            0.0
+          ],
+          "para": [
+            16.0,
+            0.0
+          ],
+          "metros": 16.0,
+          "azimute": 90.0,
+          "rumo": "L"
+        },
+        {
+          "de": [
+            16.0,
+            0.0
+          ],
+          "para": [
+            16.0,
+            27.0
+          ],
+          "metros": 27.0,
+          "azimute": 0.0,
+          "rumo": "N"
+        },
+        {
+          "de": [
+            16.0,
+            27.0
+          ],
+          "para": [
+            11.0,
+            32.0
+          ],
+          "metros": 7.07,
+          "azimute": 315.0,
+          "rumo": "NO"
+        },
+        {
+          "de": [
+            11.0,
+            32.0
+          ],
+          "para": [
+            0.0,
+            31.0
+          ],
+          "metros": 11.05,
+          "azimute": 264.8,
+          "rumo": "O"
+        },
+        {
+          "de": [
+            0.0,
+            31.0
+          ],
+          "para": [
+            0.0,
+            0.0
+          ],
+          "metros": 31.0,
+          "azimute": 180.0,
+          "rumo": "S"
+        }
+      ]
+    },
+    "medidas_conferidas": {
+      "frente": 16.0,
+      "fundos": 15.0,
+      "lateral_norte": 27.0,
+      "lateral_sul": 31.0
+    },
+    "area_calculada_m2": 494.0,
+    "perimetro_calculado_m": 92.12
+  },
+  "casa": {
+    "tipo": "existente",
+    "fonte_medidas": "KML (polígono aproximado)",
+    "poligono": [
+      [
+        1.55,
+        4.05
+      ],
+      [
+        9.9,
+        4.05
+      ],
+      [
+        9.9,
+        11.5
+      ],
+      [
+        1.55,
+        11.5
+      ]
+    ],
+    "planta_imagem": null,
+    "paredes_m": 0.15,
+    "pe_direito_m": 2.8,
+    "cobertura": {
+      "tipo": "duas_aguas",
+      "ridge": "y",
+      "inclinacao_pct": 25,
+      "beiral_m": 0.45,
+      "altura_cumeeira_m": null,
+      "cor": "#b4533a"
+    },
+    "ambientes": [
+      {
+        "id": "sala",
+        "nome": "Sala",
+        "x": 1.7,
+        "y": 4.2,
+        "largura": 5.0,
+        "profundidade": 3.6,
+        "tipo": "sala",
+        "area_m2": 18.0
+      },
+      {
+        "id": "cozinha",
+        "nome": "Cozinha",
+        "x": 6.85,
+        "y": 4.2,
+        "largura": 2.9,
+        "profundidade": 3.6,
+        "tipo": "cozinha",
+        "area_m2": 10.44
+      },
+      {
+        "id": "quarto_1",
+        "nome": "Quarto 1",
+        "x": 1.7,
+        "y": 7.95,
+        "largura": 3.4,
+        "profundidade": 3.4,
+        "tipo": "quarto",
+        "area_m2": 11.56
+      },
+      {
+        "id": "banheiro",
+        "nome": "Banheiro",
+        "x": 5.25,
+        "y": 7.95,
+        "largura": 1.4,
+        "profundidade": 3.4,
+        "tipo": "banheiro",
+        "area_m2": 4.76
+      },
+      {
+        "id": "quarto_2",
+        "nome": "Quarto 2",
+        "x": 6.8,
+        "y": 7.95,
+        "largura": 2.95,
+        "profundidade": 3.4,
+        "tipo": "quarto",
+        "area_m2": 10.03
+      }
+    ],
+    "portas": [
+      {
+        "id": "P1",
+        "x": 2.6,
+        "y": 4.2,
+        "largura": 0.9,
+        "parede": "h",
+        "sentido": 1
+      },
+      {
+        "id": "P2",
+        "x": 7.8,
+        "y": 7.95,
+        "largura": 0.8,
+        "parede": "h",
+        "sentido": 1
+      },
+      {
+        "id": "P3",
+        "x": 3.9,
+        "y": 7.95,
+        "largura": 0.8,
+        "parede": "h",
+        "sentido": 1
+      },
+      {
+        "id": "P4",
+        "x": 5.95,
+        "y": 7.95,
+        "largura": 0.7,
+        "parede": "h",
+        "sentido": 1
+      }
+    ],
+    "janelas": [
+      {
+        "id": "J1",
+        "x": 7.7,
+        "y": 4.2,
+        "largura": 1.0,
+        "parede": "h"
+      },
+      {
+        "id": "J2",
+        "x": 1.7,
+        "y": 9.6,
+        "largura": 1.2,
+        "parede": "v"
+      },
+      {
+        "id": "J3",
+        "x": 9.75,
+        "y": 6.0,
+        "largura": 1.0,
+        "parede": "v"
+      },
+      {
+        "id": "J4",
+        "x": 1.7,
+        "y": 6.6,
+        "largura": 1.0,
+        "parede": "v"
+      }
+    ],
+    "area_interna_m2": 54.79,
+    "area_projecao_m2": 62.21
+  },
+  "infraestrutura": [
+    {
+      "tipo": "canal",
+      "nome": "Canal de drenagem (estudo)",
+      "polilinha": [
+        [
+          11.5,
+          23.0
+        ],
+        [
+          13.0,
+          32.0
+        ]
+      ],
+      "largura_m": 1.2
+    },
+    {
+      "tipo": "fossa",
+      "nome": "Fossa (estudo)",
+      "x": 12.0,
+      "y": 18.0,
+      "largura_m": 1.5,
+      "profundidade_m": 2.0
+    }
+  ],
+  "propostas": [
+    {
+      "id": "varanda_fundos",
+      "nome": "Varanda dos fundos (estudo)",
+      "tipo": "cobertura",
+      "poligono": [
+        [
+          1.7,
+          11.7
+        ],
+        [
+          9.75,
+          11.7
+        ],
+        [
+          9.75,
+          15.2
+        ],
+        [
+          1.7,
+          15.2
+        ]
+      ],
+      "altura_m": 2.85,
+      "cor": "#b45309"
+    }
+  ],
+  "notas": [
+    {
+      "texto": "Casa existente com 5 ambientes; planta pode ser desenhada no Penpot e importada como imagem de referência.",
+      "status": "estimativa"
+    }
+  ],
+  "_snapshot": {
+    "nome": "01-existente",
+    "slug": "01_existente",
+    "salvo_em": "2026-12-30T20:09:04"
+  }
+}
